@@ -75,6 +75,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin:0 4p
 .f{margin-top:12px}
 .f label{display:block;font-size:13px;color:var(--muted);margin:0 2px 6px}
 .f input,.f select,.f textarea{width:100%;height:46px;border-radius:13px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:16px;padding:0 12px}
+.f select:disabled{opacity:.55;-webkit-appearance:none;appearance:none}
 .f textarea{height:76px;padding:10px 12px;resize:vertical}
 .f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--amber);outline-offset:1px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -401,10 +402,10 @@ function openRevize(r) {
   sheet(`
     <h2>${nova ? 'Nová revize' : 'Upravit revizi'}</h2>
     <div class="two">
-      <div class="f"><label>Nemovitost</label><select id="fO">${D.objekty.map(o => `<option value="${o.id}" ${o.id===r.objekt?'selected':''}>${esc(o.nazev)}</option>`).join('')}</select></div>
-      <div class="f"><label>Kde</label><select id="fJ">${kdeOptions(r.objekt, r.jednotka, nova)}</select></div>
+      <div class="f"><label>Nemovitost</label><select id="fO" ${nova ? '' : 'disabled'}>${D.objekty.map(o => `<option value="${o.id}" ${o.id===r.objekt?'selected':''}>${esc(o.nazev)}</option>`).join('')}</select></div>
+      <div class="f"><label>Kde</label><select id="fJ" ${nova ? '' : 'disabled'}>${kdeOptions(r.objekt, r.jednotka, nova)}</select></div>
     </div>
-    <div class="f"><label>Druh</label><select id="fT">${TYPY.map(t => `<option ${t.t===r.typ?'selected':''}>${esc(t.t)}</option>`).join('')}</select><p class="hintx" id="fTi"></p></div>
+    <div class="f"><label>Druh</label><select id="fT" ${nova ? '' : 'disabled'}>${TYPY.map(t => `<option ${t.t===r.typ?'selected':''}>${esc(t.t)}</option>`).join('')}</select><p class="hintx" id="fTi"></p></div>
     <div class="f"><label>Název</label><input id="fN" value="${esc(r.nazev)}"></div>
     <div class="two">
       <div class="f"><label>Poslední provedena</label><input type="date" id="fP" value="${r.posledni}"></div>
