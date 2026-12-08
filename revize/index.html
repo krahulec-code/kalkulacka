@@ -155,7 +155,7 @@ const TYPY = [
   {t:'Čištění komína – tuhá paliva, sezónně', m:6, p:1, kde:'x', z:'vyhl. 34/2016 Sb., 2× ročně'},
   {t:'Kontrola kotle na tuhá paliva', m:36, p:1, kde:'x', z:'zákon 201/2012 Sb.'},
   {t:'Servis plynového kotle / karmy', m:12, p:2, kde:'j', z:'podle výrobce'},
-  {t:'Revize plynových spotřebičů v jednotce', m:36, p:0, kde:'j', z:'lhůta jako u firem'},
+  {t:'Revize plynových spotřebičů v jednotce', m:12, p:0, kde:'j', z:'každý rok, jako u firem'},
   {t:'Revize elektroinstalace bytu', m:60, p:0, kde:'j', z:'ČSN 33 1500, hodí se při změně nájemníka'},
   {t:'Revize elektroinstalace nebytového prostoru', m:60, p:2, kde:'j', z:'ČSN 33 1500, lhůta podle prostředí'},
   {t:'Revize plynové soustavy v jednotce', m:36, p:0, kde:'j', z:'rozvod od plynoměru ke spotřebičům, lhůta jako u firem'},
@@ -211,6 +211,10 @@ else {
 function migrace() {
   D.technici = D.technici || [];
   if (D.ucet === undefined) D.ucet = 'pronajembyty@gmail.com';
+  if (!(D.verze >= 2)) {
+    D.revize.forEach(r => { if (r.typ === 'Revize plynových spotřebičů v jednotce' && r.interval === 36) r.interval = 12; });
+    D.verze = 2;
+  }
   D.objekty.forEach(o => { o.jednotky = o.jednotky || []; });
   D.revize.forEach(r => { if (r.jednotka === undefined) r.jednotka = ''; if (r.technik === undefined) r.technik = ''; });
 }
