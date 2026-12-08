@@ -25,6 +25,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin:0 4p
 .brand p{font-size:12px;color:var(--muted);margin:0;letter-spacing:.3px}
 .iconbtn{width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:var(--panel);color:var(--text);display:flex;align-items:center;justify-content:center}
 .iconbtn svg{width:20px;height:20px}
+.iconbtn.hb{width:auto;padding:0 12px;gap:6px;font:inherit;font-size:14px;font-weight:600}
 
 .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sum button{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 12px 10px;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:background .15s,border-color .15s}
@@ -112,6 +113,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin:0 4p
 .objrow div{flex:1}
 .objrow b{display:block;font-size:15px}
 .objrow small{font-size:12px;color:var(--muted)}
+.objrow small a{color:var(--amber);text-decoration:none}
 .objrow button{height:38px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:13px;font-weight:600}
 .addrow{display:flex;gap:8px;margin-top:8px}
 .addrow input,.addrow select{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:15px;padding:0 10px;min-width:0}
@@ -128,7 +130,8 @@ header{display:flex;align-items:center;justify-content:space-between;margin:0 4p
       <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111316" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M8.5 13.5l2.5 2.5 4.5-5"/></svg></div>
       <div><h1>Revize</h1><p>HLÍDÁNÍ TERMÍNŮ</p></div>
     </div>
-    <button class="iconbtn" id="setBtn" aria-label="Nemovitosti a nastavení"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+    <div style="display:flex;gap:8px"><button class="iconbtn hb" id="dirBtn" aria-label="Adresář revizáků"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/></svg><span>Revizáci</span></button>
+    <button class="iconbtn" id="setBtn" aria-label="Nemovitosti a nastavení"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>
   </header>
 
   <div class="sum">
@@ -547,9 +550,7 @@ function openNastaveni() {
     <h2>Nemovitosti</h2>
     ${rows}
     <div class="addrow"><input id="oN" placeholder="např. Praha" style="flex:1"><button id="oA">Přidat</button></div>
-    <h2 style="margin-top:22px">Revizáci</h2>
-    ${D.technici.slice().sort((a, b) => a.jmeno.localeCompare(b.jmeno, 'cs')).map(t => `<div class="objrow"><div><b>${esc(t.jmeno)}</b><small>${esc([t.obor, t.tel].filter(Boolean).join(' · ') || 'bez kontaktu')}</small></div><button data-t="${t.id}">Upravit</button></div>`).join('') || '<p class="hintx">Zatím žádný.</p>'}
-    <button class="wide" id="tAdd" style="margin-top:8px">+ Přidat revizáka</button>
+    <button class="wide" id="oDir" style="margin-top:14px">Adresář revizáků (${D.technici.length})</button>
     <div class="f"><label>Google účet pro kalendář</label><input type="email" id="oU" value="${esc(D.ucet)}" placeholder="např. pronajembyty@gmail.com">
       <p class="hintx">Do kalendáře tohoto účtu se ukládají termíny. Na Androidu se termíny otevírají v aplikaci Google Kalendář. Účet musí být přidaný v telefonu (Nastavení, Účty, Přidat účet, Google) a ve formuláři události ho vybereš v poli s kalendářem.</p>
       <div class="two" style="margin-top:8px"><a class="wide" id="oLog" target="_blank" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="#">Přihlásit účet</a><a class="wide" id="oCal" target="_blank" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="#">Otevřít kalendář</a></div></div>
@@ -560,11 +561,10 @@ function openNastaveni() {
       <p class="hintx">Data jsou jen v tomhle telefonu. Záloha je soubor, který pošleš do jiného telefonu a tam ho načteš. Načtení přepíše, co v telefonu je.</p>
     </div>
     <div class="btns"><button class="pri" id="oS">Hotovo</button></div>
-    <p class="small" style="text-align:center">Verze 22</p>
+    <p class="small" style="text-align:center">Verze 23</p>
   `);
   $('sheet').querySelectorAll('[data-o]').forEach(b => b.onclick = () => openObjekt(obj(b.dataset.o)));
-  $('sheet').querySelectorAll('[data-t]').forEach(b => b.onclick = () => openTechnik(tech(b.dataset.t)));
-  $('tAdd').onclick = () => openTechnik(null);
+  $('oDir').onclick = openAdresar;
   $('oA').onclick = () => {
     const n = $('oN').value.trim(); if (!n) { $('oN').focus(); return; }
     const o = {id:uid(), nazev:n, jednotky:[]}; D.objekty.push(o); save(); openObjekt(o);
@@ -640,6 +640,18 @@ function openObjekt(o) {
   $('pS').onclick = () => { if (!o.nazev.trim()) { o.nazev = 'Bez názvu'; save(); } openNastaveni(); };
 }
 
+function openAdresar() {
+  sheet(`
+    <h2>Adresář revizáků</h2>
+    ${D.technici.slice().sort((a, b) => a.jmeno.localeCompare(b.jmeno, 'cs')).map(t => `<div class="objrow"><div><b>${esc(t.jmeno)}</b><small>${esc([t.firma, t.obor].filter(Boolean).join(' · '))}${t.tel ? (t.firma || t.obor ? ' · ' : '') + telLink(t.tel) : ''}${t.adresa ? '<br>' + esc(t.adresa) : ''}</small></div><button data-t="${t.id}">Upravit</button></div>`).join('') || '<p class="hintx">Zatím tu nikdo není. Přidej prvního revizáka, pak ho půjde vybírat u každé revize.</p>'}
+    <button class="wide" id="tAdd" style="margin-top:10px">+ Přidat revizáka</button>
+    <div class="btns"><button class="pri" id="dZ">Hotovo</button></div>
+  `);
+  $('sheet').querySelectorAll('[data-t]').forEach(b => b.onclick = () => openTechnik(tech(b.dataset.t)));
+  $('tAdd').onclick = () => openTechnik(null);
+  $('dZ').onclick = () => { zavri(); render(); };
+}
+
 function openTechnik(t) {
   const novy = !t;
   t = t || tPrazdny();
@@ -651,24 +663,25 @@ function openTechnik(t) {
     ${!novy && (t.tel || t.email || t.adresa) ? `<div class="two" style="margin-top:12px">${t.tel ? `<a class="wide" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="tel:${esc(t.tel.replace(/\s/g,''))}">Zavolat</a>` : ''}${t.adresa ? `<a class="wide" style="display:flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.adresa)}">Mapa</a>` : t.email ? `<a class="wide" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="mailto:${esc(t.email)}">Napsat</a>` : ''}</div>` : ''}
     <div class="btns">${novy ? '' : '<button class="del" id="tDel">Smazat</button>'}<button id="tC">Zpět</button><button class="pri" id="tS">Uložit</button></div>
   `);
-  $('tC').onclick = openNastaveni;
+  $('tC').onclick = openAdresar;
   if (!novy) $('tDel').onclick = () => {
     if (!confirm('Smazat revizáka ' + t.jmeno + '?' + (n ? ' U ' + n + ' ' + pl(n,'revize','revizí','revizí') + ' zůstane revizák nevybraný.' : ''))) return;
     D.technici = D.technici.filter(x => x.id !== t.id);
     D.revize.forEach(r => { if (r.technik === t.id) r.technik = ''; });
-    save(); openNastaveni();
+    save(); openAdresar();
   };
   $('tS').onclick = () => {
     tCti('t', t);
     if (!t.jmeno) { $('tJ').focus(); toast('Doplň jméno'); return; }
     if (novy) { t.id = uid(); D.technici.push(t); }
-    save(); openNastaveni(); toast('Uloženo');
+    save(); openAdresar(); toast('Uloženo');
   };
 }
 
 document.querySelectorAll('.sum button').forEach(b => b.onclick = () => { filtrS = filtrS === b.dataset.s ? '' : b.dataset.s; render(); window.scrollTo({top:0}); });
 $('addBtn').onclick = () => openRevize();
 $('setBtn').onclick = openNastaveni;
+$('dirBtn').onclick = openAdresar;
 render();
 
 if ('serviceWorker' in navigator) {
