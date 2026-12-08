@@ -113,6 +113,10 @@ header{display:flex;align-items:center;justify-content:space-between;margin:0 4p
 .objrow div{flex:1}
 .objrow b{display:block;font-size:15px}
 .objrow small{font-size:12px;color:var(--muted)}
+.drg{margin-top:12px;font-weight:700;font-size:14px}
+.drg label,.dr label{display:flex;align-items:center;gap:10px;cursor:pointer}
+.dr{padding:5px 0 5px 30px;font-size:14px;color:var(--muted)}
+.drg input,.dr input{width:20px;height:20px;accent-color:var(--amber);flex-shrink:0}
 .objrow small a{color:var(--amber);text-decoration:none}
 .objrow button{height:38px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:13px;font-weight:600}
 .addrow{display:flex;gap:8px;margin-top:8px}
@@ -227,6 +231,7 @@ else {
 }
 function migrace() {
   D.technici = D.technici || [];
+  D.technici.forEach(t => { t.druhy = t.druhy || []; });
   if (D.ucet === undefined) D.ucet = 'pronajembyty@gmail.com';
   if (!(D.verze >= 2)) {
     D.revize.forEach(r => { if (r.typ === 'Revize plynových spotřebičů v jednotce' && r.interval === 36) r.interval = 12; });
@@ -292,10 +297,40 @@ function kontakt(r) {
   if (t) return {jmeno: t.jmeno + (t.firma ? ' (' + t.firma + ')' : ''), tel: t.tel, email: t.email, adresa: t.adresa};
   return {jmeno: r.kdo || '', tel: r.tel || '', email: '', adresa: ''};
 }
-function techOptions(cur, sNovym) {
+function techOptions(cur, sNovym, typ) {
+  const list = D.technici.filter(t => !typ || (t.druhy || []).includes(typ) || t.id === cur)
+    .sort((a, b) => a.jmeno.localeCompare(b.jmeno, 'cs'));
+  const nikdo = typ && !list.some(t => t.id !== cur);
   return `<option value="">Nevybráno</option>` +
-    D.technici.slice().sort((a, b) => a.jmeno.localeCompare(b.jmeno, 'cs')).map(t => `<option value="${t.id}" ${t.id===cur?'selected':''}>${esc(t.jmeno)}${t.obor ? ' · ' + esc(t.obor) : ''}</option>`).join('') +
+    list.map(t => `<option value="${t.id}" ${t.id===cur?'selected':''}>${esc(t.jmeno)}${t.firma ? ' · ' + esc(t.firma) : ''}</option>`).join('') +
+    (nikdo ? `<option disabled>Na tento druh nikdo přiřazený není</option>` : '') +
     (sNovym ? `<option value="+">+ Přidat nového revizáka</option>` : '');
+}
+function skupina(t) {
+  if (/vodoměr|plynoměr/i.test(t)) return 'Měřidla';
+  if (/komín|spalin|tuhá paliva/i.test(t)) return 'Komíny a kotle na tuhá paliva';
+  if (/plyn|karm/i.test(t)) return 'Plyn';
+  if (/elektro|hromosvod/i.test(t)) return 'Elektro a hromosvod';
+  if (/hasic|hydrant/i.test(t)) return 'Požární';
+  return 'Ostatní';
+}
+const SKUPINY = ['Plyn', 'Komíny a kotle na tuhá paliva', 'Elektro a hromosvod', 'Požární', 'Měřidla', 'Ostatní'];
+const druhySkupiny = t => SKUPINY.filter(g => (t.druhy || []).some(d => skupina(d) === g));
+function druhyForm(p, t) {
+  return SKUPINY.map(g => {
+    const items = TYPY.map((x, i) => ({x, i})).filter(o => skupina(o.x.t) === g);
+    const all = items.every(o => (t.druhy || []).includes(o.x.t));
+    return `<div class="drg"><label><input type="checkbox" data-g="${g}" ${all ? 'checked' : ''}>${g}</label></div>` +
+      items.map(o => `<div class="dr"><label><input type="checkbox" data-d="${o.i}" data-gg="${g}" ${(t.druhy || []).includes(o.x.t) ? 'checked' : ''}>${esc(o.x.t)}</label></div>`).join('');
+  }).join('');
+}
+function druhyBind(p) {
+  const box = $(p + 'D');
+  box.querySelectorAll('[data-g]').forEach(c => c.onchange = () => box.querySelectorAll(`[data-gg="${c.dataset.g}"]`).forEach(x => x.checked = c.checked));
+  box.querySelectorAll('[data-gg]').forEach(c => c.onchange = () => {
+    const g = c.dataset.gg, items = [...box.querySelectorAll(`[data-gg="${g}"]`)];
+    box.querySelector(`[data-g="${g}"]`).checked = items.every(x => x.checked);
+  });
 }
 const telLink = t => t ? '<a href="tel:' + esc(t.replace(/\s/g,'')) + '">' + esc(t) + '</a>' : '';
 const TFORM = (p, t) => `
@@ -306,10 +341,12 @@ const TFORM = (p, t) => `
       <div class="f"><label>E-mail</label><input id="${p}E" type="email" value="${esc(t.email)}"></div>
     </div>
     <div class="f"><label>Adresa</label><input id="${p}A" value="${esc(t.adresa)}" placeholder="ulice, město"></div>
-    <div class="f"><label>Co dělá (nepovinné)</label><input id="${p}O" value="${esc(t.obor)}" placeholder="např. plyn, komíny, elektro"></div>`;
-const tPrazdny = () => ({id:'', jmeno:'', firma:'', tel:'', email:'', adresa:'', obor:''});
+    ${p === 't' ? `<div class="f"><label>Jaké revize dělá</label><p class="hintx" style="margin-top:0">U revize se v nabídce ukážou jen revizáci s tímto druhem.</p><div id="${p}D">${druhyForm(p, t)}</div></div>` : ''}`;
+const tPrazdny = () => ({id:'', jmeno:'', firma:'', tel:'', email:'', adresa:'', obor:'', druhy:[]});
 function tCti(p, t) {
-  return Object.assign(t, {jmeno:$(p+'J').value.trim(), firma:$(p+'F').value.trim(), tel:$(p+'T').value.trim(), email:$(p+'E').value.trim(), adresa:$(p+'A').value.trim(), obor:$(p+'O').value.trim()});
+  Object.assign(t, {jmeno:$(p+'J').value.trim(), firma:$(p+'F').value.trim(), tel:$(p+'T').value.trim(), email:$(p+'E').value.trim(), adresa:$(p+'A').value.trim()});
+  if ($(p+'D')) t.druhy = [...$(p+'D').querySelectorAll('[data-d]:checked')].map(i => TYPY[i.dataset.d].t);
+  return t;
 }
 
 const IC = {
@@ -431,7 +468,7 @@ function openRevize(r) {
       <div class="f"><label>Interval (měsíce)</label><input type="number" id="fI" min="1" max="240" inputmode="numeric" value="${r.interval}"></div>
     </div>
     <div class="f"><label>Upřesnění (nepovinné)</label><input id="fM" value="${esc(r.misto)}" placeholder="např. kotel Junkers v kuchyni"></div>
-    <div class="f"><label>Revizák</label><select id="fK">${techOptions(r.technik, true)}</select>
+    <div class="f"><label>Revizák</label><select id="fK">${techOptions(r.technik, true, r.typ)}</select>
       ${!r.technik && r.kdo ? `<p class="hintx">Dřív zapsáno: ${esc(r.kdo)} ${esc(r.tel || '')}</p>` : ''}</div>
     <div id="fNovy" style="display:none;border-left:3px solid var(--amber);padding-left:12px;margin-top:6px">${TFORM('n', tPrazdny())}</div>
     <div class="f"><label>Poznámka</label><textarea id="fZ">${esc(r.pozn)}</textarea></div>
@@ -453,6 +490,7 @@ function openRevize(r) {
     const t = typInfo($('fT').value);
     if (!$('fN').value || TYPY.some(x => x.t === $('fN').value)) $('fN').value = t.t === 'Jiné' ? '' : t.t;
     $('fI').value = t.m;
+    $('fK').innerHTML = techOptions('', true, t.t); $('fNovy').style.display = 'none';
     if (nova) {
       const o = obj($('fO').value);
       if (t.kde === 'd') { if ([...$('fJ').options].some(x => x.value === '')) $('fJ').value = ''; }
@@ -477,7 +515,7 @@ function openRevize(r) {
     if (technik === '+') {
       const t = tCti('n', tPrazdny());
       if (!t.jmeno) { $('nJ').focus(); toast('Doplň jméno revizáka'); return; }
-      t.id = uid(); D.technici.push(t); technik = t.id;
+      t.id = uid(); t.druhy = [$('fT').value]; D.technici.push(t); technik = t.id;
     }
     const base = {objekt:$('fO').value, typ:$('fT').value, nazev:n, interval:i, posledni:$('fP').value, misto:$('fM').value.trim(), technik, pozn:$('fZ').value.trim()};
     const kde = $('fJ').value;
@@ -500,7 +538,7 @@ function openHotovo(r) {
     <h2>${esc(r.nazev)}</h2>
     <p class="small" style="margin-top:0">${esc(misto(r))}</p>
     <div class="f"><label>Kdy byla provedena</label><input type="date" id="hD" value="${iso(today())}"></div>
-    <div class="f"><label>Kdo ji dělal</label><select id="hK">${techOptions(r.technik, false)}</select></div>
+    <div class="f"><label>Kdo ji dělal</label><select id="hK">${techOptions(r.technik, false, r.typ)}</select></div>
     ${stejne.length ? `<label class="chk"><input type="checkbox" id="hAll">Udělaná i v ostatních jednotkách (${stejne.length}) se stejnou revizí</label>` : ''}
     <label class="chk"><input type="checkbox" id="hCal" checked>Hned přidat další termín do kalendáře</label>
     <div class="btns"><button id="hC">Zrušit</button><button class="pri" id="hS">Uložit</button></div>
@@ -561,7 +599,7 @@ function openNastaveni() {
       <p class="hintx">Data jsou jen v tomhle telefonu. Záloha je soubor, který pošleš do jiného telefonu a tam ho načteš. Načtení přepíše, co v telefonu je.</p>
     </div>
     <div class="btns"><button class="pri" id="oS">Hotovo</button></div>
-    <p class="small" style="text-align:center">Verze 23</p>
+    <p class="small" style="text-align:center">Verze 24</p>
   `);
   $('sheet').querySelectorAll('[data-o]').forEach(b => b.onclick = () => openObjekt(obj(b.dataset.o)));
   $('oDir').onclick = openAdresar;
@@ -643,7 +681,7 @@ function openObjekt(o) {
 function openAdresar() {
   sheet(`
     <h2>Adresář revizáků</h2>
-    ${D.technici.slice().sort((a, b) => a.jmeno.localeCompare(b.jmeno, 'cs')).map(t => `<div class="objrow"><div><b>${esc(t.jmeno)}</b><small>${esc([t.firma, t.obor].filter(Boolean).join(' · '))}${t.tel ? (t.firma || t.obor ? ' · ' : '') + telLink(t.tel) : ''}${t.adresa ? '<br>' + esc(t.adresa) : ''}</small></div><button data-t="${t.id}">Upravit</button></div>`).join('') || '<p class="hintx">Zatím tu nikdo není. Přidej prvního revizáka, pak ho půjde vybírat u každé revize.</p>'}
+    ${D.technici.slice().sort((a, b) => a.jmeno.localeCompare(b.jmeno, 'cs')).map(t => `<div class="objrow"><div><b>${esc(t.jmeno)}</b><small>${esc([t.firma, druhySkupiny(t).join(', ') || 'bez přiřazených revizí'].filter(Boolean).join(' · '))}${t.tel ? ' · ' + telLink(t.tel) : ''}${t.adresa ? '<br>' + esc(t.adresa) : ''}</small></div><button data-t="${t.id}">Upravit</button></div>`).join('') || '<p class="hintx">Zatím tu nikdo není. Přidej prvního revizáka, pak ho půjde vybírat u každé revize.</p>'}
     <button class="wide" id="tAdd" style="margin-top:10px">+ Přidat revizáka</button>
     <div class="btns"><button class="pri" id="dZ">Hotovo</button></div>
   `);
@@ -659,10 +697,12 @@ function openTechnik(t) {
   sheet(`
     <h2>${novy ? 'Nový revizák' : 'Upravit revizáka'}</h2>
     ${TFORM('t', t)}
+    <label class="chk"><input type="checkbox" id="tPri">Dosadit ho k revizím zaškrtnutých druhů, které zatím revizáka nemají</label>
     ${n ? `<p class="small">Přiřazený k ${n} ${pl(n,'revizi','revizím','revizím')}.</p>` : ''}
     ${!novy && (t.tel || t.email || t.adresa) ? `<div class="two" style="margin-top:12px">${t.tel ? `<a class="wide" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="tel:${esc(t.tel.replace(/\s/g,''))}">Zavolat</a>` : ''}${t.adresa ? `<a class="wide" style="display:flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.adresa)}">Mapa</a>` : t.email ? `<a class="wide" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="mailto:${esc(t.email)}">Napsat</a>` : ''}</div>` : ''}
     <div class="btns">${novy ? '' : '<button class="del" id="tDel">Smazat</button>'}<button id="tC">Zpět</button><button class="pri" id="tS">Uložit</button></div>
   `);
+  druhyBind('t');
   $('tC').onclick = openAdresar;
   if (!novy) $('tDel').onclick = () => {
     if (!confirm('Smazat revizáka ' + t.jmeno + '?' + (n ? ' U ' + n + ' ' + pl(n,'revize','revizí','revizí') + ' zůstane revizák nevybraný.' : ''))) return;
@@ -674,7 +714,9 @@ function openTechnik(t) {
     tCti('t', t);
     if (!t.jmeno) { $('tJ').focus(); toast('Doplň jméno'); return; }
     if (novy) { t.id = uid(); D.technici.push(t); }
-    save(); openAdresar(); toast('Uloženo');
+    let n = 0;
+    if ($('tPri').checked) D.revize.forEach(r => { if (!r.technik && t.druhy.includes(r.typ)) { r.technik = t.id; n++; } });
+    save(); openAdresar(); toast(n ? 'Uloženo, dosazen k ' + n + ' ' + pl(n,'revizi','revizím','revizím') : 'Uloženo');
   };
 }
 
