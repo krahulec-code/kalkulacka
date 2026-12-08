@@ -34,7 +34,8 @@ header{display:flex;align-items:center;justify-content:space-between;margin:0 4p
 
 .filter{display:flex;gap:6px;overflow-x:auto;margin:14px 0 4px;padding-bottom:4px;scrollbar-width:none}
 .filter::-webkit-scrollbar{display:none}
-.filter button{flex-shrink:0;height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:inherit;font-size:14px;font-weight:600}
+.filter button{flex:1 0 auto;height:46px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:inherit;font-size:16px;font-weight:700}
+#filter{flex-wrap:wrap;overflow:visible}
 .filter button.on{background:var(--amber);border-color:var(--amber);color:#111316}
 
 .item{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px 14px 12px 16px;margin-top:10px;position:relative;overflow:hidden}
@@ -90,6 +91,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin:0 4p
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .note{font-size:11px;color:var(--muted);margin:18px 6px 0;line-height:1.55}
 .filter.sub{margin-top:0;flex-wrap:wrap;overflow:visible}
+.filter.sub button{flex:0 0 auto}
 .filter.sub button{height:32px;font-size:13px;padding:0 12px}
 .unitrow{display:flex;align-items:center;gap:8px;margin-top:8px}
 .unitrow input{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:15px;padding:0 12px;min-width:0}
