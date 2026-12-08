@@ -89,7 +89,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin:0 4p
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--text);color:#111316;font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:20}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .note{font-size:11px;color:var(--muted);margin:18px 6px 0;line-height:1.55}
-.filter.sub{margin-top:0}
+.filter.sub{margin-top:0;flex-wrap:wrap;overflow:visible}
 .filter.sub button{height:32px;font-size:13px;padding:0 12px}
 .unitrow{display:flex;align-items:center;gap:8px;margin-top:8px}
 .unitrow input{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:15px;padding:0 12px;min-width:0}
