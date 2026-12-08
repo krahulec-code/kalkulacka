@@ -61,7 +61,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin:0 4p
 .meta{display:flex;gap:16px;margin-top:10px;font-size:13px;color:var(--muted);flex-wrap:wrap}
 .meta span b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
 .who{font-size:12px;color:var(--muted);margin-top:6px}
-.who a{color:var(--amber);text-decoration:none}
+.who a{color:var(--amber);text-decoration:none;word-break:break-all}
 .acts{display:flex;gap:6px;margin-top:12px}
 .acts button{flex:1;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
 .acts button svg{width:16px;height:16px}
@@ -411,7 +411,7 @@ function render() {
         <span>Poslední <b>${cz(r.posledni)}</b></span>
         <span>${intervalTxt(r.interval)}</span>
       </div>
-      ${(k => k.jmeno || k.tel ? `<div class="who">${esc(k.jmeno)}${k.tel ? ' · ' + telLink(k.tel) : ''}${k.email ? ' · <a href="mailto:' + esc(k.email) + '">e-mail</a>' : ''}</div>` : '')(kontakt(r))}
+      ${(k => k.jmeno || k.tel ? `<div class="who">${esc(k.jmeno)}${k.tel ? ' · ' + telLink(k.tel) : ''}${k.email ? ' · <a href="mailto:' + esc(k.email) + '">' + esc(k.email) + '</a>' : ''}</div>` : '')(kontakt(r))}
       <div class="acts">
         <button class="pri" data-a="done" data-id="${r.id}">${IC.ok}Hotovo</button>
         <button data-a="cal" data-id="${r.id}" ${s.due ? '' : 'disabled style="opacity:.4"'}>${IC.cal}Do kalendáře</button>
@@ -599,7 +599,7 @@ function openNastaveni() {
       <p class="hintx">Data jsou jen v tomhle telefonu. Záloha je soubor, který pošleš do jiného telefonu a tam ho načteš. Načtení přepíše, co v telefonu je.</p>
     </div>
     <div class="btns"><button class="pri" id="oS">Hotovo</button></div>
-    <p class="small" style="text-align:center">Verze 24</p>
+    <p class="small" style="text-align:center">Verze 25</p>
   `);
   $('sheet').querySelectorAll('[data-o]').forEach(b => b.onclick = () => openObjekt(obj(b.dataset.o)));
   $('oDir').onclick = openAdresar;
@@ -681,7 +681,7 @@ function openObjekt(o) {
 function openAdresar() {
   sheet(`
     <h2>Adresář revizáků</h2>
-    ${D.technici.slice().sort((a, b) => a.jmeno.localeCompare(b.jmeno, 'cs')).map(t => `<div class="objrow"><div><b>${esc(t.jmeno)}</b><small>${esc([t.firma, druhySkupiny(t).join(', ') || 'bez přiřazených revizí'].filter(Boolean).join(' · '))}${t.tel ? ' · ' + telLink(t.tel) : ''}${t.adresa ? '<br>' + esc(t.adresa) : ''}</small></div><button data-t="${t.id}">Upravit</button></div>`).join('') || '<p class="hintx">Zatím tu nikdo není. Přidej prvního revizáka, pak ho půjde vybírat u každé revize.</p>'}
+    ${D.technici.slice().sort((a, b) => a.jmeno.localeCompare(b.jmeno, 'cs')).map(t => `<div class="objrow"><div><b>${esc(t.jmeno)}</b><small>${esc([t.firma, druhySkupiny(t).join(', ') || 'bez přiřazených revizí'].filter(Boolean).join(' · '))}${t.tel ? ' · ' + telLink(t.tel) : ''}${t.email ? '<br><a href="mailto:' + esc(t.email) + '">' + esc(t.email) + '</a>' : ''}${t.adresa ? '<br>' + esc(t.adresa) : ''}</small></div><button data-t="${t.id}">Upravit</button></div>`).join('') || '<p class="hintx">Zatím tu nikdo není. Přidej prvního revizáka, pak ho půjde vybírat u každé revize.</p>'}
     <button class="wide" id="tAdd" style="margin-top:10px">+ Přidat revizáka</button>
     <div class="btns"><button class="pri" id="dZ">Hotovo</button></div>
   `);
