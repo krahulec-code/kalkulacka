@@ -27,7 +27,12 @@ header{display:flex;align-items:center;justify-content:space-between;margin:0 4p
 .iconbtn svg{width:20px;height:20px}
 
 .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.sum div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 12px 10px}
+.sum button{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 12px 10px;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:background .15s,border-color .15s}
+.sum button.on{border-width:2px;padding:11px 11px 9px}
+.sum .bad.on{border-color:var(--bad);background:rgba(255,92,92,.12)} .sum .warn.on{border-color:var(--warn);background:rgba(255,194,26,.12)} .sum .ok.on{border-color:var(--ok);background:rgba(93,211,122,.12)}
+.sum.act button:not(.on){opacity:.5}
+.stavinfo{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin:10px 4px 0}
+.stavinfo button{border:0;background:none;color:var(--amber);font:inherit;font-weight:600;padding:6px 0}
 .sum b{display:block;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
 .sum small{font-size:11px;color:var(--muted)}
 .sum .bad b{color:var(--bad)} .sum .warn b{color:var(--warn)} .sum .ok b{color:var(--ok)}
@@ -127,11 +132,12 @@ header{display:flex;align-items:center;justify-content:space-between;margin:0 4p
   </header>
 
   <div class="sum">
-    <div class="bad"><b id="nBad">0</b><small>po termínu</small></div>
-    <div class="warn"><b id="nWarn">0</b><small>blíží se</small></div>
-    <div class="ok"><b id="nOk">0</b><small>v pořádku</small></div>
+    <button class="bad" data-s="bad"><b id="nBad">0</b><small>po termínu</small></button>
+    <button class="warn" data-s="warn"><b id="nWarn">0</b><small>blíží se</small></button>
+    <button class="ok" data-s="ok"><b id="nOk">0</b><small>v pořádku</small></button>
   </div>
 
+  <div class="stavinfo" id="stavinfo"></div>
   <div class="filter" id="filter"></div>
   <div class="filter sub" id="filter2"></div>
   <div id="items"></div>
@@ -232,7 +238,7 @@ function migrace() {
   D.revize.forEach(r => { if (r.jednotka === undefined) r.jednotka = ''; if (r.technik === undefined) r.technik = ''; });
 }
 migrace();
-let filtr = 'vse', filtr2 = 'vse';
+let filtr = 'vse', filtr2 = 'vse', filtrS = '';
 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch(e) { toast('Nepodařilo se uložit'); } };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -331,11 +337,21 @@ function render() {
   $('nBad').textContent = all.filter(x => x.s.k === 'bad').length;
   $('nWarn').textContent = all.filter(x => x.s.k === 'warn' || x.s.k === 'unk').length;
   $('nOk').textContent = all.filter(x => x.s.k === 'ok').length;
+  document.querySelectorAll('.sum button').forEach(b => b.classList.toggle('on', b.dataset.s === filtrS));
+  document.querySelector('.sum').classList.toggle('act', !!filtrS);
+  const SN = {bad:'po termínu', warn:'blíží se nebo bez data', ok:'v pořádku'};
+  $('stavinfo').innerHTML = filtrS ? `<span>Zobrazeno jen: ${SN[filtrS]}</span><button id="sZr">Zobrazit vše</button>` : '';
+  if (filtrS) $('sZr').onclick = () => { filtrS = ''; render(); };
+  if (filtrS) for (let i = all.length - 1; i >= 0; i--) { const k = all[i].s.k; if (!(k === filtrS || (filtrS === 'warn' && k === 'unk'))) all.splice(i, 1); }
   all.sort((a, b) => (a.s.days ?? -99999) - (b.s.days ?? -99999));
 
   if (!D.objekty.length) {
     $('items').innerHTML = `<div class="empty"><b>Začni nemovitostí</b>Přidej dům a jeho byty a nebytové prostory.<div class="btns"><button class="pri" id="e1">Přidat nemovitost</button></div></div>`;
     $('e1').onclick = openNastaveni; return;
+  }
+  if (!all.length && filtrS) {
+    $('items').innerHTML = `<div class="empty"><b>Nic takového tu není</b>V tomhle výběru nejsou žádné revize s tímhle stavem.</div>`;
+    return;
   }
   if (!all.length) {
     $('items').innerHTML = `<div class="empty"><b>Tady zatím nic není</b>Přidej revizi. U revizí, které se týkají každého bytu, můžeš vybrat „všechny byty“ a aplikace je založí najednou.</div>`;
@@ -544,7 +560,7 @@ function openNastaveni() {
       <p class="hintx">Data jsou jen v tomhle telefonu. Záloha je soubor, který pošleš do jiného telefonu a tam ho načteš. Načtení přepíše, co v telefonu je.</p>
     </div>
     <div class="btns"><button class="pri" id="oS">Hotovo</button></div>
-    <p class="small" style="text-align:center">Verze 21</p>
+    <p class="small" style="text-align:center">Verze 22</p>
   `);
   $('sheet').querySelectorAll('[data-o]').forEach(b => b.onclick = () => openObjekt(obj(b.dataset.o)));
   $('sheet').querySelectorAll('[data-t]').forEach(b => b.onclick = () => openTechnik(tech(b.dataset.t)));
@@ -650,6 +666,7 @@ function openTechnik(t) {
   };
 }
 
+document.querySelectorAll('.sum button').forEach(b => b.onclick = () => { filtrS = filtrS === b.dataset.s ? '' : b.dataset.s; render(); window.scrollTo({top:0}); });
 $('addBtn').onclick = () => openRevize();
 $('setBtn').onclick = openNastaveni;
 render();
