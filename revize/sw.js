@@ -1,4 +1,4 @@
-const CACHE = 'revize-v19';
+const CACHE = 'revize-v20';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

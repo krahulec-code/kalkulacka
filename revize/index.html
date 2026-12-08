@@ -406,7 +406,7 @@ function openRevize(r) {
       <div class="f"><label>Kde</label>${nova ? `<select id="fJ">${kdeOptions(r.objekt, r.jednotka, nova)}</select>` : `<div class="ro">${esc(jedName(r.objekt, r.jednotka))}</div><input type="hidden" id="fJ" value="${r.jednotka}">`}</div>
     </div>
     <div class="f"><label>Druh</label>${nova ? `<select id="fT">${TYPY.map(t => `<option ${t.t===r.typ?'selected':''}>${esc(t.t)}</option>`).join('')}</select>` : `<div class="ro">${esc(r.typ)}</div><input type="hidden" id="fT" value="${esc(r.typ)}">`}<p class="hintx" id="fTi"></p></div>
-    <div class="f"><label>Název</label><input id="fN" value="${esc(r.nazev)}"></div>
+    <div class="f"><label>Název</label>${nova ? `<input id="fN" value="${esc(r.nazev)}">` : `<div class="ro">${esc(r.nazev)}</div><input type="hidden" id="fN" value="${esc(r.nazev)}">`}</div>
     <div class="two">
       <div class="f"><label>Poslední provedena</label><input type="date" id="fP" value="${r.posledni}"></div>
       <div class="f"><label>Interval (měsíce)</label><input type="number" id="fI" min="1" max="240" inputmode="numeric" value="${r.interval}"></div>
