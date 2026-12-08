@@ -544,6 +544,7 @@ function openNastaveni() {
       <p class="hintx">Data jsou jen v tomhle telefonu. Záloha je soubor, který pošleš do jiného telefonu a tam ho načteš. Načtení přepíše, co v telefonu je.</p>
     </div>
     <div class="btns"><button class="pri" id="oS">Hotovo</button></div>
+    <p class="small" style="text-align:center">Verze 21</p>
   `);
   $('sheet').querySelectorAll('[data-o]').forEach(b => b.onclick = () => openObjekt(obj(b.dataset.o)));
   $('sheet').querySelectorAll('[data-t]').forEach(b => b.onclick = () => openTechnik(tech(b.dataset.t)));
