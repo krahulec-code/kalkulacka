@@ -182,7 +182,7 @@ else {
   const j = (nazev, typ) => ({id: Math.random().toString(36).slice(2, 10), nazev, typ});
   D.objekty = [
     {id:'praha', nazev:'Praha', jednotky:['2','3','4','5','6','7','8A','8B','9','10','11','12'].map(c => j('Byt ' + c, 'byt'))},
-    {id:'benesov', nazev:'Benešov', jednotky:[j('Nebytový prostor 1','np'), j('Nebytový prostor 2','np'), j('Byt 1','byt'), j('Byt 2','byt')]},
+    {id:'benesov', nazev:'Benešov', spolecne:false, jednotky:[j('Nebytový prostor 1','np'), j('Nebytový prostor 2','np'), j('Byt 1','byt'), j('Byt 2','byt')]},
     {id:'dub', nazev:'Dub', jednotky:[]}
   ];
   const rev = (oid, jed, typ, nazev) => {
@@ -221,6 +221,11 @@ function migrace() {
   if (!(D.verze >= 2)) {
     D.revize.forEach(r => { if (r.typ === 'Revize plynových spotřebičů v jednotce' && r.interval === 36) r.interval = 12; });
     D.verze = 2;
+  }
+  if (!(D.verze >= 3)) {
+    const b = D.objekty.find(o => o.id === 'benesov');
+    if (b && !D.revize.some(r => r.objekt === b.id && !r.jednotka)) b.spolecne = false;
+    D.verze = 3;
   }
   D.objekty.forEach(o => { o.jednotky = o.jednotky || []; });
   D.revize.forEach(r => { if (r.jednotka === undefined) r.jednotka = ''; if (r.technik === undefined) r.technik = ''; });
@@ -316,7 +321,7 @@ function render() {
   if (D.objekty.length > 1) chips($('filter'), [{id:'vse', nazev:'Vše'}, ...D.objekty], filtr, v => { filtr = v; filtr2 = 'vse'; });
   else $('filter').innerHTML = '';
   const oo = obj(filtr);
-  if (oo && oo.jednotky.length) chips($('filter2'), [{id:'vse', nazev:'Vše'}, {id:'dum', nazev:'Společné prostory'}, ...oo.jednotky], filtr2, v => { filtr2 = v; });
+  if (oo && oo.jednotky.length) chips($('filter2'), [{id:'vse', nazev:'Vše'}, ...(oo.spolecne === false ? [] : [{id:'dum', nazev:'Společné prostory'}]), ...oo.jednotky], filtr2, v => { filtr2 = v; });
   else $('filter2').innerHTML = '';
 
   const vis = D.revize.filter(r => (filtr === 'vse' || r.objekt === filtr) &&
@@ -377,7 +382,7 @@ function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add(
 function kdeOptions(oid, cur, nova) {
   const o = obj(oid); if (!o) return '';
   const byty = o.jednotky.filter(j => j.typ === 'byt'), np = o.jednotky.filter(j => j.typ === 'np');
-  let h = `<option value="" ${!cur?'selected':''}>Společné prostory / celý dům</option>`;
+  let h = o.spolecne === false && o.jednotky.length ? '' : `<option value="" ${!cur?'selected':''}>Společné prostory / celý dům</option>`;
   if (nova && o.jednotky.length > 1) {
     if (byty.length > 1) h += `<option value="*byt">Všechny byty (${byty.length})</option>`;
     if (np.length > 1) h += `<option value="*np">Všechny nebytové prostory (${np.length})</option>`;
@@ -430,7 +435,7 @@ function openRevize(r) {
     $('fI').value = t.m;
     if (nova) {
       const o = obj($('fO').value);
-      if (t.kde === 'd') $('fJ').value = '';
+      if (t.kde === 'd') { if ([...$('fJ').options].some(x => x.value === '')) $('fJ').value = ''; }
       else if (t.kde === 'j' && !$('fJ').value && o.jednotky.length > 1) {
         const hasByt = o.jednotky.filter(j => j.typ === 'byt').length > 1;
         if (t.t.includes('nebytov')) { if ([...$('fJ').options].some(x => x.value === '*np')) $('fJ').value = '*np'; }
@@ -579,6 +584,7 @@ function openObjekt(o) {
   sheet(`
     <h2>Upravit nemovitost</h2>
     <div class="f"><label>Název</label><input id="pN" value="${esc(o.nazev)}"></div>
+    <label class="chk"><input type="checkbox" id="pSp" ${o.spolecne === false ? '' : 'checked'}>Má společné prostory</label>
     <div class="f"><label>Byty a nebytové prostory</label><div id="pL">${o.jednotky.map(urow).join('') || '<p class="hintx">Zatím žádné.</p>'}</div></div>
     <div class="f"><label>Přidat jednotky</label>
       <div class="addrow"><input type="number" id="pK" min="1" max="99" value="1" inputmode="numeric" style="width:70px"><select id="pT" style="flex:1"><option value="byt">byt</option><option value="np">nebytový prostor</option></select><button id="pA">Přidat</button></div>
@@ -598,6 +604,7 @@ function openObjekt(o) {
   };
   bind();
   $('pN').oninput = () => { o.nazev = $('pN').value; save(); };
+  $('pSp').onchange = () => { o.spolecne = $('pSp').checked; save(); };
   $('pA').onclick = () => {
     const k = Math.min(99, parseInt($('pK').value, 10) || 0), t = $('pT').value;
     if (k < 1) return;
