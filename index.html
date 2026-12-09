@@ -102,9 +102,15 @@ details[open] summary::after{content:"−"}
 .tw td.row{color:var(--text)}
 .view[hidden]{display:none}
 .wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
-.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:rgba(17,19,22,.94);border-top:1px solid var(--line);backdrop-filter:blur(10px)}
-.tabs button{flex:1;max-width:220px;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:600;padding:8px 0;border-radius:14px}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(17,19,22,.94);border-top:1px solid var(--line);backdrop-filter:blur(10px)}
+.tabs button{flex:1;min-width:0;max-width:220px;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:600;padding:8px 0;border-radius:14px}
 .tabs button svg{width:24px;height:24px}
+.tabs button{font-size:11px}
+.scard .big{font-size:64px;font-weight:800;letter-spacing:-2px;line-height:1.05;font-variant-numeric:tabular-nums}
+.scard .big small{font-size:26px;margin-left:4px;letter-spacing:0}
+.scard .zlbl{font-size:13px;color:var(--muted);margin-top:6px}
+.scard .v{font-size:14px;color:var(--muted);margin-top:2px}
+.scard .maxrow,.scard .src{text-align:left}
 .tabs button.on{color:var(--amber);background:var(--amber-d)}
 .chips.g5{grid-template-columns:repeat(5,1fr)}
 .chips.g6{grid-template-columns:repeat(6,1fr)}
@@ -298,12 +304,69 @@ details[open] summary::after{content:"−"}
   </details>
   <p class="note">Podle ČSN 33 2000-7-701 ed. 3 (platí od 1. 6. 2025, ed. 2 lze souběžně používat do 6. 12. 2027). Zóny omezují pevné příčky, stěny a dveře, závěs ne. Pokud je pevná sprchová hlavice výš než 2,25 m, sahá zóna 1 až k ní. Prostor pod vanou je vždy zóna 1. Pomůcka je nastavená podle praxe elektrikářů, tedy místy přísněji než norma (v zóně 1 jen svítidla SELV 12 V, v koupelně všude IP44). Závazné je znění normy.</p>
 </div>
+
+<div id="v-sv" class="view" hidden>
+  <section class="gauge-card scard" id="scard" aria-live="polite">
+    <div class="zlbl">Potřebuješ svítidel</div>
+    <div class="big"><span id="sn">–</span><small>ks</small></div>
+    <div class="v" id="ssub">–</div>
+    <svg class="kdraw" id="splan" viewBox="0 0 340 220" aria-hidden="true" style="margin-top:14px"></svg>
+    <div class="maxrow">
+      <div><small>Dosažené osvětlení</small><span id="slx">–</span></div>
+      <div><small>Příkon celkem</small><span id="sw">–</span></div>
+    </div>
+    <div class="src" id="ssrc"></div>
+  </section>
+
+  <div class="card">
+    <div class="lbl">Typ místnosti</div>
+    <div class="dev" id="sroom"></div>
+    <div class="lbl">Požadované osvětlení<span class="val" id="sev"></span></div>
+    <div class="slider">
+      <button id="sem" aria-label="Méně luxů">−</button>
+      <input type="range" id="se" min="50" max="1000" step="25" value="300" aria-label="Luxy">
+      <button id="sep" aria-label="Více luxů">+</button>
+    </div>
+
+    <div class="lbl">Délka místnosti<span class="val" id="slv"></span></div>
+    <div class="slider">
+      <button id="slm" aria-label="Kratší">−</button>
+      <input type="range" id="sl" min="1" max="30" step="0.1" value="5" aria-label="Délka v metrech">
+      <button id="slp" aria-label="Delší">+</button>
+    </div>
+    <div class="lbl">Šířka místnosti<span class="val" id="sbv"></span></div>
+    <div class="slider">
+      <button id="sbm" aria-label="Užší">−</button>
+      <input type="range" id="sb" min="1" max="30" step="0.1" value="4" aria-label="Šířka v metrech">
+      <button id="sbp" aria-label="Širší">+</button>
+    </div>
+    <div class="lbl">Výška stropu<span class="val" id="shv"></span></div>
+    <div class="slider">
+      <button id="shm" aria-label="Nižší">−</button>
+      <input type="range" id="sh" min="2.2" max="8" step="0.05" value="2.6" aria-label="Výška stropu v metrech">
+      <button id="shp" aria-label="Vyšší">+</button>
+    </div>
+
+    <div class="lbl">Svítidlo</div>
+    <div class="dev" id="slum"></div>
+    <div class="row" id="scustom"><label for="slm2">Světelný tok svítidla (lm)</label><input type="number" id="slm2" value="2000" min="50" step="50" inputmode="numeric"></div>
+    <div class="row" id="scustomw"><label for="slw2">Příkon svítidla (W)</label><input type="number" id="slw2" value="20" min="1" step="1" inputmode="numeric"></div>
+    <div class="err" id="serr"></div>
+  </div>
+
+  <details>
+    <summary>Jak se to počítá</summary>
+    <p class="src" style="font-size:13px;color:var(--text)">Metoda světelného toku: počet svítidel = E · A / (Φ · η · MF). E je požadované osvětlení v luxech, A plocha místnosti, Φ světelný tok jednoho svítidla. Činitel využití η appka odhaduje z indexu místnosti k = a · b / (h · (a + b)), kde h je výška svítidel nad pracovní rovinou (strop minus 0,85 m), pro běžně světlé stěny a strop. Činitel údržby MF = 0,8 pro LED v čistém prostředí. Hodnoty pro kancelář, chodbu, sklad a dílnu vychází z ČSN EN 12464-1, pro byt jde o doporučení z praxe, protože pro domácnosti norma hodnoty nestanoví.</p>
+  </details>
+  <p class="note">Orientační výpočet. U větších zakázek nebo kanceláří, kde se osvětlení dokládá, je potřeba světelnětechnický výpočet (třeba DIALux) s konkrétními svítidly.</p>
+</div>
 </div>
 
 <nav class="tabs">
   <button id="t-ub" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 0 1 16 0"/><path d="m12 17 4-5"/></svg>Úbytek</button>
   <button id="t-odp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6z"/><path d="m13 8-3 4.5h4L11 17"/></svg>Odpojení</button>
   <button id="t-kp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M6 12V6a2 2 0 0 1 3.5-1.3"/><path d="M7 19l-1 2M17 19l1 2"/></svg>Koupelna</button>
+  <button id="t-sv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>Osvětlení</button>
 </nav>
 
 <script>
@@ -648,16 +711,107 @@ function kcalc() {
   try { localStorage.setItem('kalk-kp', JSON.stringify(k)); } catch(e) {}
 }
 
+const SROOM = [
+  {id:'kuch', n:'Kuchyň', e:300}, {id:'obyv', n:'Obývák', e:200},
+  {id:'lozn', n:'Ložnice', e:100}, {id:'kpl', n:'Koupelna', e:200},
+  {id:'chod', n:'Chodba, schody', e:100}, {id:'kanc', n:'Kancelář', e:500},
+  {id:'dil', n:'Dílna', e:300}, {id:'dilj', n:'Dílna, jemná práce', e:500},
+  {id:'skl', n:'Sklad, technická m.', e:100}, {id:'gar', n:'Garáž', e:100}
+];
+const SLUM = [
+  {id:'pan', n:'LED panel 60×60, 36 W', lm:3600, w:36},
+  {id:'str', n:'LED stropní, 24 W', lm:2400, w:24},
+  {id:'prach', n:'Prachotěsné 2× trubice 120 cm', lm:4000, w:36},
+  {id:'bod', n:'Bodovka GU10, 5 W', lm:450, w:5},
+  {id:'hal', n:'Halové LED 100 W', lm:13000, w:100},
+  {id:'vl', n:'Vlastní svítidlo', lm:2000, w:20}
+];
+const sv = {room:'kuch', E:300, L:5, B:4, H:2.6, lum:'str', clm:2000, cw:20};
+try { Object.assign(sv, JSON.parse(localStorage.getItem('kalk-sv') || '{}')); } catch(e) {}
+const UFT = [[0.6,.40],[0.8,.48],[1,.53],[1.25,.58],[1.5,.62],[2,.67],[2.5,.70],[3,.73],[4,.76],[5,.78]];
+function uf(k) {
+  if (k <= UFT[0][0]) return UFT[0][1] * k / UFT[0][0] * 0.9 + UFT[0][1] * 0.1;
+  for (let i = 1; i < UFT.length; i++) if (k <= UFT[i][0]) {
+    const [k0, u0] = UFT[i - 1], [k1, u1] = UFT[i];
+    return u0 + (u1 - u0) * (k - k0) / (k1 - k0);
+  }
+  return UFT[UFT.length - 1][1];
+}
+$('sroom').innerHTML = SROOM.map(r => `<button data-r="${r.id}">${r.n}<br><small style="opacity:.7;font-weight:500">${r.e} lx</small></button>`).join('');
+$('sroom').querySelectorAll('button').forEach(b => b.onclick = () => { sv.room = b.dataset.r; sv.E = SROOM.find(r => r.id === sv.room).e; scalc(); });
+$('slum').innerHTML = SLUM.map(l => `<button data-l="${l.id}">${l.n}${l.id !== 'vl' ? '<br><small style="opacity:.7;font-weight:500">' + l.lm + ' lm</small>' : ''}</button>`).join('');
+$('slum').querySelectorAll('button').forEach(b => b.onclick = () => { sv.lum = b.dataset.l; scalc(); });
+const sbind = (id, key, step, min, max) => {
+  $(id).oninput = e => { sv[key] = parseFloat(e.target.value); scalc(); };
+  $(id + 'm').onclick = () => { sv[key] = Math.max(min, Math.round((sv[key] - step) * 100) / 100); scalc(); };
+  $(id + 'p').onclick = () => { sv[key] = Math.min(max, Math.round((sv[key] + step) * 100) / 100); scalc(); };
+};
+sbind('se', 'E', 25, 50, 1000); sbind('sl', 'L', 0.1, 1, 30); sbind('sb', 'B', 0.1, 1, 30); sbind('sh', 'H', 0.05, 2.2, 8);
+['slm2', 'slw2'].forEach(id => $(id).addEventListener('input', () => {
+  const lm = parseFloat($('slm2').value), w = parseFloat($('slw2').value);
+  if (!(lm >= 50) || !(w >= 1)) { $('serr').textContent = 'Zadej světelný tok aspoň 50 lm a příkon aspoň 1 W.'; return; }
+  $('serr').textContent = ''; sv.clm = lm; sv.cw = w; scalc();
+}));
+
+function grid(n, L, B) {
+  let best = null;
+  for (let r = 1; r <= n; r++) {
+    const c = Math.ceil(n / r);
+    const score = Math.abs((L / c) - (B / r)) + (r * c - n) * 0.35;
+    if (!best || score < best.score) best = {r, c, score};
+  }
+  return best;
+}
+
+function scalc() {
+  $('sroom').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.r === sv.room));
+  $('slum').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.l === sv.lum));
+  const isV = sv.lum === 'vl';
+  $('scustom').hidden = !isV; $('scustomw').hidden = !isV;
+  $('slm2').value = sv.clm; $('slw2').value = sv.cw;
+  [['se', 'E'], ['sl', 'L'], ['sb', 'B'], ['sh', 'H']].forEach(([id, k]) => { $(id).value = sv[k]; fillRange($(id)); });
+  $('sev').textContent = sv.E + ' lx';
+  $('slv').textContent = fmt(sv.L, 1) + ' m'; $('sbv').textContent = fmt(sv.B, 1) + ' m'; $('shv').textContent = fmt(sv.H, 2) + ' m';
+
+  const lum = SLUM.find(l => l.id === sv.lum);
+  const lm = isV ? sv.clm : lum.lm, w = isV ? sv.cw : lum.w;
+  const A = sv.L * sv.B, hm = Math.max(0.5, sv.H - 0.85);
+  const k = A / (hm * (sv.L + sv.B)), u = uf(k), MF = 0.8;
+  const n = Math.max(1, Math.ceil(sv.E * A / (lm * u * MF)));
+  const g = grid(n, sv.L, sv.B), cnt = g.r * g.c;
+  const Eact = cnt * lm * u * MF / A;
+  $('sn').textContent = cnt;
+  $('ssub').textContent = (cnt !== n ? 'výpočet ' + n + ' ks, do rastru ' : 'rastr ') + g.c + ' × ' + g.r + ' · ' + fmt(A, 1) + ' m²';
+  $('slx').textContent = Math.round(Eact) + ' lx';
+  $('sw').textContent = Math.round(cnt * w) + ' W';
+  $('ssrc').textContent = 'Index místnosti ' + fmt(k, 2) + ', činitel využití ' + fmt(u, 2) + ', údržby 0,8. Příkon ' + fmt(cnt * w / A, 1) + ' W/m². Rozteč svítidel zhruba ' + fmt(sv.L / g.c, 2) + ' × ' + fmt(sv.B / g.r, 2) + ' m, od stěny polovina rozteče.';
+
+  const W = 340, H = 220, pad = 18;
+  const sc = Math.min((W - 2 * pad) / sv.L, (H - 2 * pad) / sv.B);
+  const rw = sv.L * sc, rh = sv.B * sc, x0 = (W - rw) / 2, y0 = (H - rh) / 2;
+  let svg = `<rect x="${x0}" y="${y0}" width="${rw}" height="${rh}" fill="none" stroke="#8E949B" stroke-width="2" rx="2"/>`;
+  svg += `<text x="${x0 + rw / 2}" y="${y0 - 5}" fill="#8E949B" font-size="10" text-anchor="middle">${fmt(sv.L, 1)} m</text>`;
+  svg += `<text x="${x0 - 5}" y="${y0 + rh / 2}" fill="#8E949B" font-size="10" text-anchor="end" dominant-baseline="middle">${fmt(sv.B, 1)} m</text>`;
+  const rr = Math.max(4, Math.min(10, Math.min(rw / g.c, rh / g.r) / 4));
+  for (let i = 0; i < g.c; i++) for (let j = 0; j < g.r; j++) {
+    const cx = x0 + rw * (i + 0.5) / g.c, cy = y0 + rh * (j + 0.5) / g.r;
+    svg += `<circle cx="${cx}" cy="${cy}" r="${rr * 2.2}" fill="#FFC21A" opacity=".12"/><circle cx="${cx}" cy="${cy}" r="${rr}" fill="#FFC21A"/>`;
+  }
+  $('splan').innerHTML = svg;
+  $('scard').style.setProperty('--glow', 'rgba(255,194,26,.10)');
+  try { localStorage.setItem('kalk-sv', JSON.stringify(sv)); } catch(e) {}
+}
+
 function showTab(t) {
   z.tab = t;
-  $('v-ub').hidden = t !== 'ub'; $('v-odp').hidden = t !== 'odp'; $('v-kp').hidden = t !== 'kp';
-  ['ub', 'odp', 'kp'].forEach(x => $('t-' + x).classList.toggle('on', t === x));
-  $('title').textContent = {ub:'Úbytek napětí', odp:'Samočinné odpojení', kp:'Zóny v koupelně'}[t];
-  $('sysTag').textContent = {ub: state.tf ? '3× 400 V' : '230 V', odp:'TN 230/400 V', kp:'ČSN 7-701 ed. 3'}[t];
+  ['ub', 'odp', 'kp', 'sv'].forEach(x => { $('v-' + x).hidden = t !== x; $('t-' + x).classList.toggle('on', t === x); });
+  $('title').textContent = {ub:'Úbytek napětí', odp:'Samočinné odpojení', kp:'Zóny v koupelně', sv:'Osvětlení místnosti'}[t];
+  $('sysTag').textContent = {ub: state.tf ? '3× 400 V' : '230 V', odp:'TN 230/400 V', kp:'ČSN 7-701 ed. 3', sv:'EN 12464-1'}[t];
   window.scrollTo(0, 0);
   try { localStorage.setItem('kalk-odp', JSON.stringify(z)); } catch(e) {}
 }
 $('t-kp').onclick = () => showTab('kp');
+$('t-sv').onclick = () => showTab('sv');
 
 $('t-ub').onclick = () => showTab('ub');
 $('t-odp').onclick = () => showTab('odp');
@@ -711,7 +865,8 @@ function calc(fromExact) {
 calc();
 zcalc();
 kcalc();
-if (!['ub','odp','kp'].includes(z.tab)) z.tab = 'ub';
+scalc();
+if (!['ub','odp','kp','sv'].includes(z.tab)) z.tab = 'ub';
 showTab(z.tab);
 
 if ('serviceWorker' in navigator) {
