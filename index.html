@@ -119,6 +119,7 @@ details[open] summary::after{content:"−"}
 .zcard .maxrow{text-align:left}
 .zcard .src{text-align:left}
 .card .row input{background:var(--bg)}
+.seg3{display:grid;grid-template-columns:1fr 1fr}
 .seg3 button{font-size:13px}
 .kdraw{width:100%;display:block;border-radius:16px;background:var(--bg)}
 .kres{margin-top:12px}
@@ -132,7 +133,7 @@ details[open] summary::after{content:"−"}
 .zl p{margin:0;font-size:13px;line-height:1.5;color:var(--text)}
 .zl p span{color:var(--muted)}
 .zb{flex-shrink:0;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px}
-.z0{background:#2F6BFF;color:#fff}.z1{background:#6E9CFF;color:#0B1530}.z2{background:#B9CEFF;color:#0B1530}.zm{background:var(--panel2);color:var(--muted)}
+.zu{background:#FFC21A;color:#111316}.z0{background:#2F6BFF;color:#fff}.z1{background:#6E9CFF;color:#0B1530}.z2{background:#B9CEFF;color:#0B1530}.zm{background:var(--panel2);color:var(--muted)}
 
 
 </style>
@@ -266,7 +267,7 @@ details[open] summary::after{content:"−"}
 
   <div class="card">
     <div class="lbl">Co je v koupelně</div>
-    <div class="seg seg3"><button data-k="vana">Vana</button><button data-k="vanicka">Sprch. vanička</button><button data-k="walkin">Sprcha bez vaničky</button></div>
+    <div class="seg seg3"><button data-k="vana">Vana</button><button data-k="vanicka">Sprchová vanička</button><button data-k="walkin">Sprcha bez vaničky</button><button data-k="umyv">Umyvadlo</button></div>
 
     <div class="lbl">Co chceš umístit</div>
     <div class="dev" id="kdev"></div>
@@ -291,6 +292,7 @@ details[open] summary::after{content:"−"}
       <div><b class="zb z0">0</b><p><span id="kz0d"></span> Krytí IPX7. Jen pevná zařízení určená výrobcem pro zónu 0, napájená SELV do 12 V AC nebo 30 V DC se zdrojem mimo zóny 0 a 1. Žádné spínače ani zásuvky.</p></div>
       <div><b class="zb z1">1</b><p><span id="kz1d"></span> Krytí aspoň IPX4, kde se čistí proudem vody IPX5. Jen pevně připojené spotřebiče určené pro zónu 1 (ohřívač vody, ventilátor, svítidlo, vířivka, sprchové čerpadlo). Spínače a zásuvky jen na SELV do 12 V AC nebo 30 V DC se zdrojem mimo zóny 0 a 1.</p></div>
       <div><b class="zb z2">2</b><p><span id="kz2d"></span> Krytí aspoň IPX4. Pevné spotřebiče a svítidla ano. Zásuvky a spínače 230 V ne, povolené jsou jen obvody SELV nebo PELV a jednotky pro holicí strojky s oddělovacím transformátorem.</p></div>
+      <div id="kumyv"><b class="zb zu">U</b><p>Umyvadlo, dřez, výlevka: zásuvky a spínače jen mimo umývací prostor (prostor nad umyvadlem). Spodním okrajem ve výšce aspoň 1,2 m smí být těsně u jeho hranice, níž musí být aspoň 20 cm od hranice. Uvnitř umývacího prostoru jen jako součást zařízení (zrcadlo, skříňka), pokud to dovoluje návod výrobce. Platí ČSN 33 2130, dřív byla tato pravidla v ČSN 33 2000-7-701 ed. 2.</p></div>
       <div><b class="zb zm">–</b><p>Mimo zóny: běžné zásuvky a spínače. Všechny obvody v koupelně musí mít proudový chránič s vybavovacím proudem nejvýš 30 mA, podle ed. 3 včetně ohřívače vody. K tomu doplňující pospojování.</p></div>
     </div>
   </details>
@@ -483,7 +485,7 @@ const KDEV = [
 const k = {typ:'vana', dev:'zas', d:80, h:120};
 try { Object.assign(k, JSON.parse(localStorage.getItem('kalk-kp') || '{}')); } catch(e) {}
 const ZC = {0:'#2F6BFF', 1:'#6E9CFF', 2:'#B9CEFF'};
-const IP = {0:'Krytí IPX7', 1:'Krytí aspoň IPX4 (IPX5 při čištění proudem vody)', 2:'Krytí aspoň IPX4', m:'Krytí podle prostředí, běžně IP20 a víc'};
+const IP = {u:'Prostor nad umyvadlem', u2:'Do 20 cm od umyvadla a níž než 1,2 m', um:'Mimo umývací prostor', 0:'Krytí IPX7', 1:'Krytí aspoň IPX4 (IPX5 při čištění proudem vody)', 2:'Krytí aspoň IPX4', m:'Krytí podle prostředí, běžně IP20 a víc'};
 
 $('kdev').innerHTML = KDEV.map(d => `<button data-d="${d.id}">${d.n}</button>`).join('');
 $('kdev').querySelectorAll('button').forEach(b => b.onclick = () => { k.dev = b.dataset.d; kcalc(); });
@@ -501,6 +503,11 @@ $('khp').onclick = () => { k.h = Math.min(300, k.h + 5); kcalc(); };
 
 function kzone() {
   const {typ, d, h} = k;
+  if (typ === 'umyv') {
+    if (d < 0) return 'u';
+    if (d < 20 && h < 120) return 'u2';
+    return 'um';
+  }
   if (h > 225) return 'm';
   if (typ === 'walkin') {
     if (d <= 120) return h <= 10 ? 0 : 1;
@@ -514,6 +521,16 @@ function kzone() {
 
 function kverdict(zn, dev) {
   const Y = 'ok', N = 'bad', W = 'warn';
+  if (zn === 'u' || zn === 'u2' || zn === 'um') {
+    if (dev === 'zas' || dev === 'spin') {
+      const co = dev === 'zas' ? 'Zásuvka' : 'Spínač';
+      if (zn === 'u') return [N, co + ' v umývacím prostoru být nesmí, jen jako součást zařízení (zrcadlo, skříňka), pokud to dovoluje návod výrobce.'];
+      if (zn === 'u2') return [N, 'Níž než 1,2 m nad podlahou musí být aspoň 20 cm od hranice umývacího prostoru.'];
+      return [Y, k.h >= 120 ? 'Ve výšce aspoň 1,2 m smí být těsně u hranice umývacího prostoru, za chráničem 30 mA.' : 'Aspoň 20 cm od hranice umývacího prostoru je to v pořádku, za chráničem 30 mA.'];
+    }
+    if (dev === 'svit' || dev === 'spotr') return [Y, 'U umyvadla se zóny nevymezují, ano za chráničem 30 mA. Nad umyvadlem a v jeho blízkosti vol krytí aspoň IPX4.'];
+    return [Y, 'Ano.'];
+  }
   const t = {
     zas:   {0:[N,'Zásuvka 230 V v zóně 0 být nesmí.'], 1:[N,'V zóně 1 smí být jen zásuvka SELV do 12 V AC.'], 2:[N,'V zóně 2 nesmí být zásuvka 230 V, jen SELV nebo PELV a jednotka pro holicí strojek.'], m:[Y,'Mimo zóny ano, za chráničem 30 mA.']},
     spin:  {0:[N,'Spínač v zóně 0 být nesmí.'], 1:[N,'V zóně 1 smí být jen spínač obvodu SELV do 12 V AC.'], 2:[N,'V zóně 2 nesmí být spínač 230 V, jen obvody SELV nebo PELV.'], m:[Y,'Mimo zóny ano, za chráničem 30 mA.']},
@@ -534,6 +551,25 @@ function kdraw(zn) {
   let g = '';
   const rect = (x1, x2, h1, h2, fill, op) => `<rect x="${sx(x1)}" y="${sy(h2)}" width="${sx(x2) - sx(x1)}" height="${sy(h1) - sy(h2)}" fill="${fill}" opacity="${op}"/>`;
   const hiZ = z => zn === z ? 0.55 : 0.28;
+  if (k.typ === 'umyv') {
+    const sxu = x => 14 + (x + 110) / 320 * (W - 28);
+    const r2 = (x1, x2, h1, h2, fill, op) => `<rect x="${sxu(x1)}" y="${sy(h2)}" width="${sxu(x2) - sxu(x1)}" height="${sy(h1) - sy(h2)}" fill="${fill}" opacity="${op}"/>`;
+    g += r2(-60, 0, 0, 285, '#FFC21A', zn === 'u' ? 0.45 : 0.22);
+    g += r2(0, 20, 0, 120, '#FF5C5C', zn === 'u2' ? 0.5 : 0.25);
+    g += `<path d="M${sxu(-60)} ${sy(85)} h${sxu(0) - sxu(-60)} v4 q-8 26 -${(sxu(0) - sxu(-60)) / 2} 26 q-${(sxu(0) - sxu(-60)) / 2 - 8} 0 -${(sxu(0) - sxu(-60)) / 2} -26 z" fill="#F2F2F0"/>`;
+    g += `<rect x="${sxu(-34)}" y="${sy(62)}" width="${sxu(-26) - sxu(-34)}" height="${sy(0) - sy(62)}" fill="#8E949B"/>`;
+    g += `<line x1="8" y1="${sy(120)}" x2="${W - 8}" y2="${sy(120)}" stroke="#8E949B" stroke-width="1" stroke-dasharray="4 4"/>`;
+    g += `<text x="${W - 10}" y="${sy(120) - 5}" fill="#8E949B" font-size="10" text-anchor="end">1,2 m</text>`;
+    g += `<text x="${sxu(-30)}" y="${sy(200)}" fill="#FFC21A" font-size="11" font-weight="700" text-anchor="middle">umývací</text>`;
+    g += `<text x="${sxu(-30)}" y="${sy(200) + 13}" fill="#FFC21A" font-size="11" font-weight="700" text-anchor="middle">prostor</text>`;
+    g += `<text x="${sxu(10)}" y="${sy(-12)}" fill="#FF5C5C" font-size="10" font-weight="700" text-anchor="middle">20 cm</text>`;
+    g += `<line x1="8" y1="${F}" x2="${W - 8}" y2="${F}" stroke="#8E949B" stroke-width="1.5"/>`;
+    const v0 = kverdict(zn, k.dev)[0];
+    const ux = sxu(Math.max(-106, Math.min(k.d, 206))), uy = sy(Math.min(k.h, 285));
+    g += `<circle cx="${ux}" cy="${uy}" r="11" fill="${COL[v0]}" opacity=".25"/><circle cx="${ux}" cy="${uy}" r="6" fill="${COL[v0]}" stroke="#111316" stroke-width="2"/>`;
+    $('kdraw').innerHTML = g;
+    return;
+  }
   if (isW) {
     g += rect(0, 120, 0, 225, ZC[1], hiZ(1));
     g += rect(0, 120, 0, 10, ZC[0], zn === 0 ? 0.9 : 0.6);
@@ -571,16 +607,21 @@ function kcalc() {
   const isW = k.typ === 'walkin';
   $('kd').min = isW ? 0 : -50;
   $('kd').value = k.d; $('kh').value = k.h; fillRange($('kd')); fillRange($('kh'));
-  $('kdl').textContent = isW ? 'Vodorovně od sprchové hlavice' : 'Vodorovně od okraje ' + (k.typ === 'vana' ? 'vany' : 'vaničky');
-  $('kdv').textContent = k.d < 0 ? 'nad vanou ' + (-k.d) + ' cm' : k.d + ' cm';
+  const isU = k.typ === 'umyv';
+  $('kdl').textContent = isW ? 'Vodorovně od sprchové hlavice' : 'Vodorovně od okraje ' + ({vana:'vany', vanicka:'vaničky', umyv:'umyvadla'})[k.typ];
+  $('kdv').textContent = k.d < 0 ? (isU ? 'nad umyvadlem ' : 'nad vanou ') + (-k.d) + ' cm' : k.d + ' cm';
+  $('khv').previousSibling.textContent = isU ? 'Výška spodního okraje' : 'Výška nad podlahou';
   $('khv').textContent = k.h + ' cm';
-  $('kz0d').textContent = isW ? 'Podlaha sprchy do výšky 10 cm, do 1,2 m od vývodu.' : 'Vnitřek ' + (k.typ === 'vana' ? 'vany.' : 'vaničky.');
-  $('kz1d').textContent = isW ? 'Do 1,2 m od vývodu a do výšky 2,25 m.' : 'Nad ' + (k.typ === 'vana' ? 'vanou' : 'vaničkou') + ' do výšky 2,25 m a prostor pod ní.';
+  const vv = k.typ === 'vana' ? 'vany' : k.typ === 'vanicka' ? 'vaničky' : 'vany nebo vaničky';
+  $('kz0d').textContent = isW ? 'Podlaha sprchy do výšky 10 cm, do 1,2 m od vývodu.' : 'Vnitřek ' + vv + '.';
+  $('kz1d').textContent = isW ? 'Do 1,2 m od vývodu a do výšky 2,25 m.' : 'Nad ' + (k.typ === 'vana' ? 'vanou' : k.typ === 'vanicka' ? 'vaničkou' : 'vanou nebo vaničkou') + ' do výšky 2,25 m a prostor pod ní.';
   $('kz2d').textContent = isW ? 'U sprchy bez vaničky se zóna 2 nevymezuje.' : 'Pás 0,6 m od okraje, do výšky 2,25 m.';
   const zn = kzone();
   const [v, msg] = kverdict(zn, k.dev);
-  $('kzone').textContent = zn === 'm' ? 'Mimo zóny' : 'Zóna ' + zn;
-  $('kzone').style.color = zn === 'm' ? 'var(--text)' : ZC[zn];
+  const ZN = {m:'Mimo zóny', u:'Umývací prostor', u2:'Moc blízko', um:'Mimo umývací prostor'};
+  $('kzone').textContent = ZN[zn] || 'Zóna ' + zn;
+  $('kzone').style.color = zn === 'u' ? '#FFC21A' : zn === 'u2' ? COL.bad : (ZC[zn] || 'var(--text)');
+  $('kzone').style.fontSize = String(zn).startsWith('u') ? '32px' : '';
   $('kip').textContent = IP[zn];
   const pill = $('kpill');
   pill.style.background = BG[v]; pill.style.color = COL[v];
