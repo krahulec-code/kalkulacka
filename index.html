@@ -522,6 +522,11 @@ function kzone() {
 function kverdict(zn, dev) {
   const Y = 'ok', N = 'bad', W = 'warn';
   if (zn === 'u' || zn === 'u2' || zn === 'um') {
+    if (dev === 'holic') {
+      if (zn === 'u') return [W, 'Samostatná zásuvka pro holicí strojek v umývacím prostoru být nesmí. Jde jen jako součást zrcadla nebo skříňky, kterou výrobce pro umývací prostor výslovně určil.'];
+      if (zn === 'u2') return [N, 'Platí stejné pravidlo jako pro zásuvky: níž než 1,2 m aspoň 20 cm od hranice umývacího prostoru.'];
+      return [Y, k.h >= 120 ? 'Ve výšce aspoň 1,2 m smí být těsně u hranice umývacího prostoru.' : 'Aspoň 20 cm od hranice umývacího prostoru je to v pořádku.'];
+    }
     if (dev === 'zas' || dev === 'spin') {
       const co = dev === 'zas' ? 'Zásuvka' : 'Spínač';
       if (zn === 'u') return [N, co + ' v umývacím prostoru být nesmí, jen jako součást zařízení (zrcadlo, skříňka), pokud to dovoluje návod výrobce.'];
