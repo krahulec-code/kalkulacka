@@ -479,11 +479,11 @@ const KDEV = [
   {id:'spin', n:'Vypínač 230 V'},
   {id:'svit', n:'Svítidlo 230 V'},
   {id:'spotr', n:'Ventilátor, ohřívač, topný žebřík'},
-  {id:'selv', n:'Svítidlo nebo zařízení SELV 12 V'},
-  {id:'holic', n:'Zásuvka pro holicí strojek'}
+  {id:'selv', n:'Svítidlo nebo zařízení SELV 12 V'}
 ];
 const k = {typ:'vana', dev:'zas', d:80, h:120};
 try { Object.assign(k, JSON.parse(localStorage.getItem('kalk-kp') || '{}')); } catch(e) {}
+if (!KDEV.some(d => d.id === k.dev)) k.dev = 'zas';
 const ZC = {0:'#2F6BFF', 1:'#6E9CFF', 2:'#B9CEFF'};
 const IP = {u:'Prostor nad umyvadlem', u2:'Do 20 cm od umyvadla a níž než 1,2 m', um:'Mimo umývací prostor', 0:'Krytí IPX7', 1:'Krytí aspoň IPX4 (IPX5 při čištění proudem vody)', 2:'Krytí aspoň IPX4', m:'Krytí podle prostředí, běžně IP20 a víc'};
 
