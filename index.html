@@ -215,7 +215,7 @@ details[open] summary::after{content:"−"}
     <div class="err" id="err"></div>
   </details>
 
-  <p class="note">Výpočet je orientační. 1f ΔU = 2·L·I·ρ·cos φ / S, 3f ΔU = √3·L·I·ρ·cos φ / S, ρ Cu 0,0175 a Al 0,028 Ω·mm²/m. Hranice 3 % pro světelné okruhy a 5 % pro ostatní podle ČSN 33 2000-5-52. Kontrola průřezu proti jističi počítá s kabelem ve zdi, bez souběhu a přepočtu na teplotu.</p>
+  <p class="note">Výpočet je orientační. 1f ΔU = 2·L·I·ρ·cos φ / S, 3f ΔU = √3·L·I·ρ·cos φ / S, ρ při provozní teplotě (1,25 × ρ při 20 °C) Cu 0,0225 a Al 0,036 Ω·mm²/m podle ČSN 33 2000-5-52, příl. G. Hranice 3 % pro světelné okruhy a 5 % pro ostatní podle ČSN 33 2000-5-52. Kontrola průřezu proti jističi počítá s kabelem ve zdi, bez souběhu a přepočtu na teplotu.</p>
 </div>
 
 <div id="v-odp" class="view" hidden>
@@ -356,7 +356,7 @@ details[open] summary::after{content:"−"}
 
   <details>
     <summary>Jak se to počítá</summary>
-    <p class="src" style="font-size:13px;color:var(--text)">Metoda světelného toku: počet svítidel = E · A / (Φ · η · MF). E je požadované osvětlení v luxech, A plocha místnosti, Φ světelný tok jednoho svítidla. Činitel využití η appka odhaduje z indexu místnosti k = a · b / (h · (a + b)), kde h je výška svítidel nad pracovní rovinou (strop minus 0,85 m), pro běžně světlé stěny a strop. Činitel údržby MF = 0,8 pro LED v čistém prostředí. Hodnoty pro kancelář, chodbu, sklad a dílnu vychází z ČSN EN 12464-1, pro byt jde o doporučení z praxe, protože pro domácnosti norma hodnoty nestanoví.</p>
+    <p class="src" style="font-size:13px;color:var(--text)">Metoda světelného toku: počet svítidel = E · A / (Φ · η · MF). E je požadované osvětlení v luxech, A plocha místnosti, Φ světelný tok jednoho svítidla. Činitel využití η appka odhaduje z indexu místnosti k = a · b / (h · (a + b)), kde h je výška svítidel nad pracovní rovinou (strop minus 0,85 m), pro běžně světlé stěny a strop (odrazy strop 0,7, stěny 0,5, podlaha 0,2), hodnoty z tabulek pro běžná přímá svítidla, spíš opatrnější. U chodby, skladu a garáže se počítá na podlahu. Činitel údržby MF = 0,8 pro LED v čistém prostředí. Hodnoty pro kancelář, chodbu, sklad a dílnu vychází z ČSN EN 12464-1, pro byt jde o doporučení z praxe, protože pro domácnosti norma hodnoty nestanoví.</p>
   </details>
   <p class="note">Orientační výpočet. U větších zakázek nebo kanceláří, kde se osvětlení dokládá, je potřeba světelnětechnický výpočet (třeba DIALux) s konkrétními svítidly.</p>
 </div>
@@ -429,7 +429,7 @@ function exact() {
 ['pexact', 'lexact', 'c'].forEach(id => $(id).addEventListener('input', exact));
 
 function drop(S) {
-  const U = state.tf ? 400 : 230, rho = state.al ? 0.028 : 0.0175, P = state.P * 1000;
+  const U = state.tf ? 400 : 230, rho = state.al ? 0.036 : 0.0225, P = state.P * 1000;
   const I = state.tf ? P / (Math.sqrt(3) * 400 * state.c) : P / (230 * state.c);
   const dU = state.tf ? Math.sqrt(3) * state.L * I * rho * state.c / S : 2 * state.L * I * rho * state.c / S;
   return {I, dU, pc: dU / U * 100, U};
@@ -714,9 +714,9 @@ function kcalc() {
 const SROOM = [
   {id:'kuch', n:'Kuchyň', e:300}, {id:'obyv', n:'Obývák', e:200},
   {id:'lozn', n:'Ložnice', e:100}, {id:'kpl', n:'Koupelna', e:200},
-  {id:'chod', n:'Chodba, schody', e:100}, {id:'kanc', n:'Kancelář', e:500},
+  {id:'chod', n:'Chodba, schody', e:100, wp:0}, {id:'kanc', n:'Kancelář', e:500},
   {id:'dil', n:'Dílna', e:300}, {id:'dilj', n:'Dílna, jemná práce', e:500},
-  {id:'skl', n:'Sklad, technická m.', e:100}, {id:'gar', n:'Garáž', e:100}
+  {id:'skl', n:'Sklad, technická m.', e:100, wp:0}, {id:'gar', n:'Garáž', e:100, wp:0}
 ];
 const SLUM = [
   {id:'pan', n:'LED panel 60×60, 36 W', lm:3600, w:36},
@@ -728,7 +728,7 @@ const SLUM = [
 ];
 const sv = {room:'kuch', E:300, L:5, B:4, H:2.6, lum:'str', clm:2000, cw:20};
 try { Object.assign(sv, JSON.parse(localStorage.getItem('kalk-sv') || '{}')); } catch(e) {}
-const UFT = [[0.6,.40],[0.8,.48],[1,.53],[1.25,.58],[1.5,.62],[2,.67],[2.5,.70],[3,.73],[4,.76],[5,.78]];
+const UFT = [[0.6,.36],[0.75,.42],[1,.50],[1.25,.55],[1.5,.59],[2,.64],[2.5,.67],[3,.69],[4,.72],[5,.74]];
 function uf(k) {
   if (k <= UFT[0][0]) return UFT[0][1] * k / UFT[0][0] * 0.9 + UFT[0][1] * 0.1;
   for (let i = 1; i < UFT.length; i++) if (k <= UFT[i][0]) {
@@ -775,7 +775,8 @@ function scalc() {
 
   const lum = SLUM.find(l => l.id === sv.lum);
   const lm = isV ? sv.clm : lum.lm, w = isV ? sv.cw : lum.w;
-  const A = sv.L * sv.B, hm = Math.max(0.5, sv.H - 0.85);
+  const room = SROOM.find(r => r.id === sv.room) || SROOM[0], wp = room.wp === 0 ? 0 : 0.85;
+  const A = sv.L * sv.B, hm = Math.max(0.5, sv.H - wp);
   const k = A / (hm * (sv.L + sv.B)), u = uf(k), MF = 0.8;
   const n = Math.max(1, Math.ceil(sv.E * A / (lm * u * MF)));
   const g = grid(n, sv.L, sv.B), cnt = g.r * g.c;
@@ -784,7 +785,7 @@ function scalc() {
   $('ssub').textContent = (cnt !== n ? 'výpočet ' + n + ' ks, do rastru ' : 'rastr ') + g.c + ' × ' + g.r + ' · ' + fmt(A, 1) + ' m²';
   $('slx').textContent = Math.round(Eact) + ' lx';
   $('sw').textContent = Math.round(cnt * w) + ' W';
-  $('ssrc').textContent = 'Index místnosti ' + fmt(k, 2) + ', činitel využití ' + fmt(u, 2) + ', údržby 0,8. Příkon ' + fmt(cnt * w / A, 1) + ' W/m². Rozteč svítidel zhruba ' + fmt(sv.L / g.c, 2) + ' × ' + fmt(sv.B / g.r, 2) + ' m, od stěny polovina rozteče.';
+  $('ssrc').textContent = (wp ? 'Pracovní rovina 0,85 m' : 'Osvětlení počítané na podlahu') + ', index místnosti ' + fmt(k, 2) + ', činitel využití ' + fmt(u, 2) + ', údržby 0,8. Příkon ' + fmt(cnt * w / A, 1) + ' W/m². Rozteč svítidel zhruba ' + fmt(sv.L / g.c, 2) + ' × ' + fmt(sv.B / g.r, 2) + ' m, od stěny polovina rozteče.';
 
   const W = 340, H = 220, pad = 18;
   const sc = Math.min((W - 2 * pad) / sv.L, (H - 2 * pad) / sv.B);
