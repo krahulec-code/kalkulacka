@@ -119,6 +119,21 @@ details[open] summary::after{content:"−"}
 .zcard .maxrow{text-align:left}
 .zcard .src{text-align:left}
 .card .row input{background:var(--bg)}
+.seg3 button{font-size:13px}
+.kdraw{width:100%;display:block;border-radius:16px;background:var(--bg)}
+.kres{margin-top:12px}
+.kzone{font-size:44px;font-weight:800;letter-spacing:-1px;line-height:1.1}
+.kcard .v{font-size:14px;color:var(--muted);margin-top:2px}
+.kcard .src{text-align:left}
+.dev{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dev button{min-height:46px;border-radius:13px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:13px;font-weight:600;padding:6px 8px;text-align:left;line-height:1.25}
+.dev button.on{background:var(--amber);color:#111316;border-color:var(--amber)}
+.zl>div{display:flex;gap:12px;margin-top:12px;align-items:flex-start}
+.zl p{margin:0;font-size:13px;line-height:1.5;color:var(--text)}
+.zl p span{color:var(--muted)}
+.zb{flex-shrink:0;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.z0{background:#2F6BFF;color:#fff}.z1{background:#6E9CFF;color:#0B1530}.z2{background:#B9CEFF;color:#0B1530}.zm{background:var(--panel2);color:var(--muted)}
+
 
 </style>
 </head>
@@ -237,11 +252,56 @@ details[open] summary::after{content:"−"}
   </details>
   <p class="note">U průřezů od 25 mm² je ochranný vodič menší (25 + 16 znamená fáze 25 mm², PEN nebo PE 16 mm²). Charakteristika C je dopočtená jako polovina hodnot pro B. Výsledek nepočítá s impedancí sítě před jističem.</p>
 </div>
+
+<div id="v-kp" class="view" hidden>
+  <section class="gauge-card kcard" id="kcard" aria-live="polite">
+    <svg class="kdraw" id="kdraw" viewBox="0 0 340 232" aria-hidden="true"></svg>
+    <div class="kres">
+      <div class="kzone" id="kzone">–</div>
+      <div class="v" id="kip">–</div>
+    </div>
+    <div class="pill" id="kpill"><svg id="kic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></svg><span id="km"></span></div>
+    <div class="src" id="kwhy"></div>
+  </section>
+
+  <div class="card">
+    <div class="lbl">Co je v koupelně</div>
+    <div class="seg seg3"><button data-k="vana">Vana</button><button data-k="vanicka">Sprch. vanička</button><button data-k="walkin">Sprcha bez vaničky</button></div>
+
+    <div class="lbl">Co chceš umístit</div>
+    <div class="dev" id="kdev"></div>
+
+    <div class="lbl"><span id="kdl">Vodorovně od okraje vany</span><span class="val" id="kdv"></span></div>
+    <div class="slider">
+      <button id="kdm" aria-label="Blíž">−</button>
+      <input type="range" id="kd" min="-50" max="300" step="5" value="80" aria-label="Vodorovná vzdálenost v cm">
+      <button id="kdp" aria-label="Dál">+</button>
+    </div>
+    <div class="lbl">Výška nad podlahou<span class="val" id="khv"></span></div>
+    <div class="slider">
+      <button id="khm" aria-label="Níž">−</button>
+      <input type="range" id="kh" min="0" max="300" step="5" value="120" aria-label="Výška v cm">
+      <button id="khp" aria-label="Výš">+</button>
+    </div>
+  </div>
+
+  <details open>
+    <summary>Co platí v zónách</summary>
+    <div class="zl">
+      <div><b class="zb z0">0</b><p><span id="kz0d"></span> Krytí IPX7. Jen pevná zařízení určená výrobcem pro zónu 0, napájená SELV do 12 V AC nebo 30 V DC se zdrojem mimo zóny 0 a 1. Žádné spínače ani zásuvky.</p></div>
+      <div><b class="zb z1">1</b><p><span id="kz1d"></span> Krytí aspoň IPX4, kde se čistí proudem vody IPX5. Jen pevně připojené spotřebiče určené pro zónu 1 (ohřívač vody, ventilátor, svítidlo, vířivka, sprchové čerpadlo). Spínače a zásuvky jen na SELV do 12 V AC nebo 30 V DC se zdrojem mimo zóny 0 a 1.</p></div>
+      <div><b class="zb z2">2</b><p><span id="kz2d"></span> Krytí aspoň IPX4. Pevné spotřebiče a svítidla ano. Zásuvky a spínače 230 V ne, povolené jsou jen obvody SELV nebo PELV a jednotky pro holicí strojky s oddělovacím transformátorem.</p></div>
+      <div><b class="zb zm">–</b><p>Mimo zóny: běžné zásuvky a spínače. Všechny obvody v koupelně musí mít proudový chránič s vybavovacím proudem nejvýš 30 mA, podle ed. 3 včetně ohřívače vody. K tomu doplňující pospojování.</p></div>
+    </div>
+  </details>
+  <p class="note">Podle ČSN 33 2000-7-701 ed. 3 (platí od 1. 6. 2025, ed. 2 lze souběžně používat do 6. 12. 2027). Zóny omezují pevné příčky, stěny a dveře, závěs ne. Pokud je pevná sprchová hlavice výš než 2,25 m, sahá zóna 1 až k ní. Prostor pod vanou je vždy zóna 1. Pomůcka je orientační, závazné je znění normy.</p>
+</div>
 </div>
 
 <nav class="tabs">
   <button id="t-ub" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 0 1 16 0"/><path d="m12 17 4-5"/></svg>Úbytek</button>
   <button id="t-odp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6z"/><path d="m13 8-3 4.5h4L11 17"/></svg>Odpojení</button>
+  <button id="t-kp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M6 12V6a2 2 0 0 1 3.5-1.3"/><path d="M7 19l-1 2M17 19l1 2"/></svg>Koupelna</button>
 </nav>
 
 <script>
@@ -412,15 +472,137 @@ function zcalc(fromExact) {
   try { localStorage.setItem('kalk-odp', JSON.stringify(z)); } catch(e) {}
 }
 
+const KDEV = [
+  {id:'zas', n:'Zásuvka 230 V'},
+  {id:'spin', n:'Vypínač 230 V'},
+  {id:'svit', n:'Svítidlo 230 V'},
+  {id:'spotr', n:'Ventilátor, ohřívač, topný žebřík'},
+  {id:'selv', n:'Svítidlo nebo zařízení SELV 12 V'},
+  {id:'holic', n:'Zásuvka pro holicí strojek'}
+];
+const k = {typ:'vana', dev:'zas', d:80, h:120};
+try { Object.assign(k, JSON.parse(localStorage.getItem('kalk-kp') || '{}')); } catch(e) {}
+const ZC = {0:'#2F6BFF', 1:'#6E9CFF', 2:'#B9CEFF'};
+const IP = {0:'Krytí IPX7', 1:'Krytí aspoň IPX4 (IPX5 při čištění proudem vody)', 2:'Krytí aspoň IPX4', m:'Krytí podle prostředí, běžně IP20 a víc'};
+
+$('kdev').innerHTML = KDEV.map(d => `<button data-d="${d.id}">${d.n}</button>`).join('');
+$('kdev').querySelectorAll('button').forEach(b => b.onclick = () => { k.dev = b.dataset.d; kcalc(); });
+document.querySelectorAll('.seg3 button').forEach(b => b.onclick = () => {
+  k.typ = b.dataset.k;
+  if (k.typ === 'walkin' && k.d < 0) k.d = 0;
+  kcalc();
+});
+$('kd').oninput = e => { k.d = parseInt(e.target.value); kcalc(); };
+$('kh').oninput = e => { k.h = parseInt(e.target.value); kcalc(); };
+$('kdm').onclick = () => { k.d = Math.max(+$('kd').min, k.d - 5); kcalc(); };
+$('kdp').onclick = () => { k.d = Math.min(300, k.d + 5); kcalc(); };
+$('khm').onclick = () => { k.h = Math.max(0, k.h - 5); kcalc(); };
+$('khp').onclick = () => { k.h = Math.min(300, k.h + 5); kcalc(); };
+
+function kzone() {
+  const {typ, d, h} = k;
+  if (h > 225) return 'm';
+  if (typ === 'walkin') {
+    if (d <= 120) return h <= 10 ? 0 : 1;
+    return 'm';
+  }
+  const rim = typ === 'vana' ? 55 : 15;
+  if (d < 0) return h <= rim ? 0 : 1;
+  if (d <= 60) return 2;
+  return 'm';
+}
+
+function kverdict(zn, dev) {
+  const Y = 'ok', N = 'bad', W = 'warn';
+  const t = {
+    zas:   {0:[N,'Zásuvka 230 V v zóně 0 být nesmí.'], 1:[N,'V zóně 1 smí být jen zásuvka SELV do 12 V AC.'], 2:[N,'V zóně 2 nesmí být zásuvka 230 V, jen SELV nebo PELV a jednotka pro holicí strojek.'], m:[Y,'Mimo zóny ano, za chráničem 30 mA.']},
+    spin:  {0:[N,'Spínač v zóně 0 být nesmí.'], 1:[N,'V zóně 1 smí být jen spínač obvodu SELV do 12 V AC.'], 2:[N,'V zóně 2 nesmí být spínač 230 V, jen obvody SELV nebo PELV.'], m:[Y,'Mimo zóny ano, za chráničem 30 mA.']},
+    svit:  {0:[N,'Svítidlo 230 V do zóny 0 nesmí. Jen svítidlo SELV 12 V určené pro zónu 0.'], 1:[W,'Jen pevně připojené svítidlo, které výrobce určil pro zónu 1, krytí aspoň IPX4.'], 2:[Y,'Ano, s krytím aspoň IPX4.'], m:[Y,'Ano, za chráničem 30 mA.']},
+    spotr: {0:[N,'Do zóny 0 spotřebič 230 V nesmí.'], 1:[W,'Jen pevně připojený spotřebič určený výrobcem pro zónu 1, krytí aspoň IPX4.'], 2:[Y,'Ano, pevně připojený, krytí aspoň IPX4.'], m:[Y,'Ano, za chráničem 30 mA.']},
+    selv:  {0:[W,'Jen zařízení určené pro zónu 0, krytí IPX7, napájecí zdroj mimo zóny 0 a 1.'], 1:[Y,'Ano, krytí aspoň IPX4, napájecí zdroj (trafo) mimo zóny 0 a 1.'], 2:[Y,'Ano, krytí aspoň IPX4.'], m:[Y,'Ano.']},
+    holic: {0:[N,'V zóně 0 ne.'], 1:[N,'V zóně 1 ne.'], 2:[Y,'Ano, jednotka pro holicí strojky s oddělovacím transformátorem.'], m:[Y,'Ano.']}
+  };
+  return t[dev][zn];
+}
+
+function kdraw(zn) {
+  const W = 340, H = 232, F = 210;
+  const isW = k.typ === 'walkin';
+  const xmin = isW ? -20 : -110, xmax = isW ? 300 : 210;
+  const sx = x => 14 + (x - xmin) / (xmax - xmin) * (W - 28);
+  const sy = h => F - h * 0.72;
+  let g = '';
+  const rect = (x1, x2, h1, h2, fill, op) => `<rect x="${sx(x1)}" y="${sy(h2)}" width="${sx(x2) - sx(x1)}" height="${sy(h1) - sy(h2)}" fill="${fill}" opacity="${op}"/>`;
+  const hiZ = z => zn === z ? 0.55 : 0.28;
+  if (isW) {
+    g += rect(0, 120, 0, 225, ZC[1], hiZ(1));
+    g += rect(0, 120, 0, 10, ZC[0], zn === 0 ? 0.9 : 0.6);
+    g += `<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(0)}" y2="${sy(235)}" stroke="#8E949B" stroke-width="2"/>`;
+    g += `<path d="M${sx(0)} ${sy(200)} h14 v6 h-6" fill="none" stroke="#F2F2F0" stroke-width="2.5" stroke-linecap="round"/>`;
+    g += `<text x="${sx(60)}" y="${sy(120)}" fill="#0B1530" font-size="13" font-weight="700" text-anchor="middle">1</text>`;
+    g += `<text x="${sx(135)}" y="${sy(5)}" fill="#2F6BFF" font-size="11" font-weight="700">0 (do 10 cm)</text>`;
+    g += `<text x="${sx(60)}" y="${sy(238)}" fill="#8E949B" font-size="10" text-anchor="middle">1,2 m od vývodu</text>`;
+  } else {
+    const rim = k.typ === 'vana' ? 55 : 15;
+    g += rect(-100, 0, 0, 225, ZC[1], hiZ(1));
+    g += rect(0, 60, 0, 225, ZC[2], hiZ(2));
+    g += rect(-96, -4, 4, rim, ZC[0], zn === 0 ? 0.9 : 0.6);
+    g += `<path d="M${sx(-100)} ${sy(rim)} V${sy(0)} H${sx(0)} V${sy(rim)}" fill="none" stroke="#F2F2F0" stroke-width="2.5"/>`;
+    g += `<line x1="${sx(-100)}" y1="${sy(rim)}" x2="${sx(0)}" y2="${sy(rim)}" stroke="#F2F2F0" stroke-width="2.5"/>`;
+    g += `<text x="${sx(-50)}" y="${sy(140)}" fill="#0B1530" font-size="13" font-weight="700" text-anchor="middle">1</text>`;
+    g += `<text x="${sx(30)}" y="${sy(140)}" fill="#0B1530" font-size="13" font-weight="700" text-anchor="middle">2</text>`;
+    g += `<text x="${sx(-50)}" y="${sy(rim / 2) + 4}" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">0</text>`;
+    g += `<text x="${sx(30)}" y="${sy(238)}" fill="#8E949B" font-size="10" text-anchor="middle">0,6 m</text>`;
+    g += `<text x="${sx(-50)}" y="${sy(238)}" fill="#8E949B" font-size="10" text-anchor="middle">${k.typ === 'vana' ? 'vana' : 'vanička'}</text>`;
+  }
+  g += `<line x1="8" y1="${sy(225)}" x2="${W - 8}" y2="${sy(225)}" stroke="#8E949B" stroke-width="1" stroke-dasharray="4 4"/>`;
+  g += `<text x="${W - 10}" y="${sy(225) - 5}" fill="#8E949B" font-size="10" text-anchor="end">2,25 m</text>`;
+  g += `<line x1="8" y1="${F}" x2="${W - 8}" y2="${F}" stroke="#8E949B" stroke-width="1.5"/>`;
+  g += `<text x="${W - 10}" y="${F + 14}" fill="#8E949B" font-size="10" text-anchor="end">podlaha</text>`;
+  const px = sx(Math.max(xmin + 4, Math.min(k.d, xmax - 4))), py = sy(Math.min(k.h, 285));
+  const v = kverdict(zn, k.dev)[0];
+  g += `<circle cx="${px}" cy="${py}" r="11" fill="${COL[v]}" opacity=".25"/><circle cx="${px}" cy="${py}" r="6" fill="${COL[v]}" stroke="#111316" stroke-width="2"/>`;
+  $('kdraw').innerHTML = g;
+}
+
+function kcalc() {
+  document.querySelectorAll('.seg3 button').forEach(b => b.classList.toggle('on', b.dataset.k === k.typ));
+  $('kdev').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.d === k.dev));
+  const isW = k.typ === 'walkin';
+  $('kd').min = isW ? 0 : -50;
+  $('kd').value = k.d; $('kh').value = k.h; fillRange($('kd')); fillRange($('kh'));
+  $('kdl').textContent = isW ? 'Vodorovně od sprchové hlavice' : 'Vodorovně od okraje ' + (k.typ === 'vana' ? 'vany' : 'vaničky');
+  $('kdv').textContent = k.d < 0 ? 'nad vanou ' + (-k.d) + ' cm' : k.d + ' cm';
+  $('khv').textContent = k.h + ' cm';
+  $('kz0d').textContent = isW ? 'Podlaha sprchy do výšky 10 cm, do 1,2 m od vývodu.' : 'Vnitřek ' + (k.typ === 'vana' ? 'vany.' : 'vaničky.');
+  $('kz1d').textContent = isW ? 'Do 1,2 m od vývodu a do výšky 2,25 m.' : 'Nad ' + (k.typ === 'vana' ? 'vanou' : 'vaničkou') + ' do výšky 2,25 m a prostor pod ní.';
+  $('kz2d').textContent = isW ? 'U sprchy bez vaničky se zóna 2 nevymezuje.' : 'Pás 0,6 m od okraje, do výšky 2,25 m.';
+  const zn = kzone();
+  const [v, msg] = kverdict(zn, k.dev);
+  $('kzone').textContent = zn === 'm' ? 'Mimo zóny' : 'Zóna ' + zn;
+  $('kzone').style.color = zn === 'm' ? 'var(--text)' : ZC[zn];
+  $('kip').textContent = IP[zn];
+  const pill = $('kpill');
+  pill.style.background = BG[v]; pill.style.color = COL[v];
+  $('kic').innerHTML = ICONS[v];
+  $('km').textContent = v === 'ok' ? 'Sem to smí' : v === 'warn' ? 'Jen za podmínky' : 'Sem to nesmí';
+  $('kwhy').textContent = msg + ' Všechny obvody v koupelně musí být za chráničem do 30 mA.';
+  $('kcard').style.setProperty('--glow', BG[v]);
+  kdraw(zn);
+  try { localStorage.setItem('kalk-kp', JSON.stringify(k)); } catch(e) {}
+}
+
 function showTab(t) {
   z.tab = t;
-  $('v-ub').hidden = t !== 'ub'; $('v-odp').hidden = t !== 'odp';
-  $('t-ub').classList.toggle('on', t === 'ub'); $('t-odp').classList.toggle('on', t === 'odp');
-  $('title').textContent = t === 'ub' ? 'Úbytek napětí' : 'Samočinné odpojení';
-  $('sysTag').textContent = t === 'ub' ? (state.tf ? '3× 400 V' : '230 V') : 'TN 230/400 V';
+  $('v-ub').hidden = t !== 'ub'; $('v-odp').hidden = t !== 'odp'; $('v-kp').hidden = t !== 'kp';
+  ['ub', 'odp', 'kp'].forEach(x => $('t-' + x).classList.toggle('on', t === x));
+  $('title').textContent = {ub:'Úbytek napětí', odp:'Samočinné odpojení', kp:'Zóny v koupelně'}[t];
+  $('sysTag').textContent = {ub: state.tf ? '3× 400 V' : '230 V', odp:'TN 230/400 V', kp:'ČSN 7-701 ed. 3'}[t];
   window.scrollTo(0, 0);
   try { localStorage.setItem('kalk-odp', JSON.stringify(z)); } catch(e) {}
 }
+$('t-kp').onclick = () => showTab('kp');
+
 $('t-ub').onclick = () => showTab('ub');
 $('t-odp').onclick = () => showTab('odp');
 
@@ -472,6 +654,8 @@ function calc(fromExact) {
 
 calc();
 zcalc();
+kcalc();
+if (!['ub','odp','kp'].includes(z.tab)) z.tab = 'ub';
 showTab(z.tab);
 
 if ('serviceWorker' in navigator) {
