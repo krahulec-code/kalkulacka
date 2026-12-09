@@ -100,6 +100,26 @@ details[open] summary::after{content:"−"}
 .tw td:first-child,.tw th:first-child{position:sticky;left:0;background:var(--panel);text-align:left;color:var(--muted);font-weight:600}
 .tw td.hl{background:var(--amber);color:#111316;font-weight:700;border-radius:6px}
 .tw td.row{color:var(--text)}
+.view[hidden]{display:none}
+.wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:rgba(17,19,22,.94);border-top:1px solid var(--line);backdrop-filter:blur(10px)}
+.tabs button{flex:1;max-width:220px;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:600;padding:8px 0;border-radius:14px}
+.tabs button svg{width:24px;height:24px}
+.tabs button.on{color:var(--amber);background:var(--amber-d)}
+.chips.g5{grid-template-columns:repeat(5,1fr)}
+.chips.g6{grid-template-columns:repeat(6,1fr)}
+.chips.g5 button,.chips.g6 button{font-size:14px}
+.zcard .zlbl{font-size:13px;color:var(--muted);margin-top:6px}
+.zcard .big{font-size:64px;font-weight:800;letter-spacing:-2px;line-height:1.05;font-variant-numeric:tabular-nums}
+.zcard .big small{font-size:26px;margin-left:4px;letter-spacing:0}
+.zcard .v{font-size:14px;color:var(--muted);margin-top:2px}
+.zcard .lenbar{margin-top:18px;overflow:visible}
+.zcard .lenbar div{border-radius:5px}
+.zcard .lenbar i{position:absolute;top:-5px;width:3px;height:20px;border-radius:2px;background:var(--text);left:0;transition:left .25s}
+.zcard .maxrow{text-align:left}
+.zcard .src{text-align:left}
+.card .row input{background:var(--bg)}
+
 </style>
 </head>
 <body>
@@ -107,11 +127,12 @@ details[open] summary::after{content:"−"}
   <header>
     <div class="brand">
       <div class="logo"><svg width="22" height="22" viewBox="0 0 512 512" aria-hidden="true"><path fill="#111316" d="M290 60 140 290h100l-30 162 162-242H270l40-150z"/></svg></div>
-      <div><h1>Úbytek napětí</h1><p>ELEKTRO KALKULAČKA</p></div>
+      <div><h1 id="title">Úbytek napětí</h1><p>ELEKTRO KALKULAČKA</p></div>
     </div>
     <div class="sys" id="sysTag">230 V</div>
   </header>
 
+<div id="v-ub" class="view">
   <section class="gauge-card" id="gcard" aria-live="polite">
     <svg class="gauge" viewBox="0 8 240 132" aria-hidden="true">
       <path id="aOk" fill="none" stroke="#5DD37A" stroke-width="14" opacity=".9"/>
@@ -137,24 +158,6 @@ details[open] summary::after{content:"−"}
     <div class="stat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></div><div><small>Průřez pro světla</small><span id="o3">–</span></div></div>
     <div class="stat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v5M16 4v5"/><rect x="5" y="9" width="14" height="6" rx="2"/><path d="M12 15v5"/></svg></div><div><small>Průřez pro zásuvky</small><span id="o5">–</span></div></div>
   </div>
-
-  <section class="card prot" aria-live="polite">
-    <div class="head">
-      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6z"/><path d="m13 8-3 4.5h4L11 17"/></svg></div>
-      <div><b>Samočinné odpojení</b><small>Max. délka Cu vedení, síť TN 230/400 V</small></div>
-    </div>
-    <div class="lbl">Charakteristika jističe</div>
-    <div class="seg"><button id="chB" class="on">B</button><button id="chC">C</button></div>
-    <div class="lbl">Jistič (A)</div>
-    <div class="jchips" id="jch"></div>
-    <div class="maxrow">
-      <div><small>Max. délka vedení</small><span id="zmax">–</span></div>
-      <div><small>Tvoje trasa</small><span id="zlen">–</span></div>
-    </div>
-    <div class="lenbar"><div id="zbar"></div></div>
-    <div class="pill" id="zpill"><svg id="zi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></svg><span id="zm"></span></div>
-    <div class="src" id="zsrc"></div>
-  </section>
 
   <div class="card">
     <div class="lbl">Soustava</div>
@@ -190,14 +193,56 @@ details[open] summary::after{content:"−"}
     <div class="err" id="err"></div>
   </details>
 
+  <p class="note">Výpočet je orientační. 1f ΔU = 2·L·I·ρ·cos φ / S, 3f ΔU = √3·L·I·ρ·cos φ / S, ρ Cu 0,0175 a Al 0,028 Ω·mm²/m. Hranice 3 % pro světelné okruhy a 5 % pro ostatní podle ČSN 33 2000-5-52. Kontrola průřezu proti jističi počítá s kabelem ve zdi, bez souběhu a přepočtu na teplotu.</p>
+</div>
+
+<div id="v-odp" class="view" hidden>
+  <section class="gauge-card zcard" id="zcard" aria-live="polite">
+    <div class="zlbl">Max. délka vedení</div>
+    <div class="big"><span id="zmax">–</span><small>m</small></div>
+    <div class="v" id="zsub">–</div>
+    <div class="lenbar"><div id="zbar"></div><i id="zmark"></i></div>
+    <div class="maxrow">
+      <div><small>Tvoje trasa</small><span id="zlen">–</span></div>
+      <div><small id="zrestl">Rezerva</small><span id="zrest">–</span></div>
+    </div>
+    <div class="pill" id="zpill"><svg id="zi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></svg><span id="zm"></span></div>
+    <div class="src" id="zsrc"></div>
+  </section>
+
+  <div class="card">
+    <div class="lbl">Charakteristika jističe</div>
+    <div class="seg"><button id="chB" class="on">B</button><button id="chC">C</button></div>
+
+    <div class="lbl">Průřez vodiče (mm²)</div>
+    <div class="chips g5" id="zch"></div>
+
+    <div class="lbl">Jistič (A)</div>
+    <div class="chips g6" id="jch"></div>
+
+    <div class="lbl">Délka trasy<span class="val" id="zlv"></span></div>
+    <div class="slider">
+      <button id="zlm" aria-label="Zkrátit délku">−</button>
+      <input type="range" id="zl" min="1" max="700" step="1" value="25" aria-label="Délka v metrech">
+      <button id="zlp" aria-label="Prodloužit délku">+</button>
+    </div>
+    <div class="row"><label for="zlexact">Délka přesně (m)</label><input type="number" id="zlexact" value="25" min="1" step="1" inputmode="numeric"></div>
+    <div class="err" id="zerr"></div>
+  </div>
+
   <details>
     <summary>Tabulka OEZ: max. délky pro jističe B</summary>
     <div class="tw"><table id="tab"></table></div>
     <p class="src">Maximální délky L [m] Cu vedení z hlediska ochrany samočinným odpojením v sítích TN 230/400 V, jističe LSE, LSN a LST s charakteristikou B (OEZ, tab. 14). Počítáno s poklesem napětí na 0,8 U₀ a rezistivitou zvýšenou na 1,5 ρ vlivem oteplení při zkratu, podle ČSN IEC 1200-53.</p>
   </details>
-
-  <p class="note">Výpočet je orientační. 1f ΔU = 2·L·I·ρ·cos φ / S, 3f ΔU = √3·L·I·ρ·cos φ / S, ρ Cu 0,0175 a Al 0,028 Ω·mm²/m. Hranice 3 % pro světelné okruhy a 5 % pro ostatní podle ČSN 33 2000-5-52. Kontrola průřezu proti jističi počítá s kabelem ve zdi, bez souběhu a přepočtu na teplotu.</p>
+  <p class="note">U průřezů od 25 mm² je ochranný vodič menší (25 + 16 znamená fáze 25 mm², PEN nebo PE 16 mm²). Charakteristika C je dopočtená jako polovina hodnot pro B. Výsledek nepočítá s impedancí sítě před jističem.</p>
 </div>
+</div>
+
+<nav class="tabs">
+  <button id="t-ub" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 0 1 16 0"/><path d="m12 17 4-5"/></svg>Úbytek</button>
+  <button id="t-odp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6z"/><path d="m13 8-3 4.5h4L11 17"/></svg>Odpojení</button>
+</nav>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -284,10 +329,11 @@ const OEZ = {
   95:  {80:558, 100:446, 125:357},
   120: {100:602, 125:485}
 };
+const ZS = Object.keys(OEZ).map(Number).sort((a, b) => a - b);
 const PE = {25:16, 35:16, 50:25, 70:35, 95:50, 120:70};
 const rowName = s => fs(s) + (PE[s] ? ' + ' + PE[s] : '');
-state.ch = state.ch || 'B';
-if (state.jIn === undefined) state.jIn = null;
+const z = {S:2.5, In:16, L:25, ch:'B', tab:'ub'};
+try { Object.assign(z, JSON.parse(localStorage.getItem('kalk-odp') || '{}')); } catch(e) {}
 
 function maxLen(S, In, ch) {
   let L = OEZ[S] && OEZ[S][In], src = 'tab';
@@ -300,58 +346,83 @@ function maxLen(S, In, ch) {
   return {L, src};
 }
 
-$('jch').innerHTML = '<button class="auto" data-j="auto">podle výkonu</button>' + JIN.map(j => `<button data-j="${j}">${j}</button>`).join('');
-$('jch').querySelectorAll('button').forEach(b => b.onclick = () => {
-  state.jIn = b.dataset.j === 'auto' ? null : parseInt(b.dataset.j); calc();
+$('zch').innerHTML = ZS.map(s => `<button data-s="${s}">${PE[s] ? fs(s) + '<small style="font-size:10px;opacity:.7">+' + PE[s] + '</small>' : fs(s)}</button>`).join('');
+$('zch').querySelectorAll('button').forEach(b => b.onclick = () => { z.S = parseFloat(b.dataset.s); zcalc(); });
+$('jch').innerHTML = JIN.map(j => `<button data-j="${j}">${j}</button>`).join('');
+$('jch').querySelectorAll('button').forEach(b => b.onclick = () => { z.In = parseInt(b.dataset.j); zcalc(); });
+$('chB').onclick = () => { z.ch = 'B'; zcalc(); };
+$('chC').onclick = () => { z.ch = 'C'; zcalc(); };
+$('zl').oninput = e => { z.L = parseFloat(e.target.value); zcalc(); };
+$('zlm').onclick = () => { z.L = Math.max(1, z.L - 1); zcalc(); };
+$('zlp').onclick = () => { z.L = z.L + 1; zcalc(); };
+$('zlexact').addEventListener('input', () => {
+  const v = parseFloat($('zlexact').value);
+  if (!(v >= 1)) { $('zerr').textContent = 'Zadej délku aspoň 1 m.'; return; }
+  $('zerr').textContent = ''; z.L = v; zcalc(true);
 });
-$('chB').onclick = () => { state.ch = 'B'; calc(); };
-$('chC').onclick = () => { state.ch = 'C'; calc(); };
 
 let tabHtml = '<tr><th>mm²</th>' + JIN.map(j => `<th>${j}</th>`).join('') + '</tr>';
-for (const s of Object.keys(OEZ).map(Number).sort((a, b) => a - b)) {
+for (const s of ZS) {
   tabHtml += `<tr><td data-s="${s}">${rowName(s)}</td>` + JIN.map(j => `<td data-s="${s}" data-j="${j}">${OEZ[s][j] || ''}</td>`).join('') + '</tr>';
 }
 $('tab').innerHTML = tabHtml;
+$('tab').querySelectorAll('td[data-j]').forEach(td => td.onclick = () => {
+  z.S = parseFloat(td.dataset.s); z.In = parseInt(td.dataset.j); z.ch = 'B'; zcalc(); window.scrollTo({top:0, behavior:'smooth'});
+});
 
-function protection(autoJ) {
-  const In = state.jIn || autoJ;
-  $('chB').classList.toggle('on', state.ch === 'B'); $('chC').classList.toggle('on', state.ch === 'C');
-  $('jch').querySelectorAll('button').forEach(b => {
-    const v = b.dataset.j;
-    b.classList.toggle('on', v === 'auto' ? state.jIn === null : (state.jIn === parseInt(v)));
-    if (v === 'auto') b.textContent = 'podle výkonu' + (autoJ ? ' (' + autoJ + ')' : '');
-  });
-  const L = state.L;
+function zcalc(fromExact) {
+  $('chB').classList.toggle('on', z.ch === 'B'); $('chC').classList.toggle('on', z.ch === 'C');
+  $('zch').querySelectorAll('button').forEach(b => b.classList.toggle('on', parseFloat(b.dataset.s) === z.S));
+  $('jch').querySelectorAll('button').forEach(b => b.classList.toggle('on', parseInt(b.dataset.j) === z.In));
+  $('zl').value = Math.min(z.L, 700); fillRange($('zl'));
+  if (!fromExact) $('zlexact').value = z.L;
+  $('zlv').textContent = Math.round(z.L) + ' m';
+
+  const r = maxLen(z.S, z.In, z.ch), L = z.L;
+  $('zmax').textContent = Math.floor(r.L);
+  $('zsub').textContent = z.ch + z.In + ' · ' + rowName(z.S) + ' mm² Cu';
   $('zlen').textContent = Math.round(L) + ' m';
-  const pill = $('zpill'), bar = $('zbar');
-  if (!In) {
-    $('zmax').textContent = '–'; bar.style.width = '0';
-    pill.style.background = BG.bad; pill.style.color = COL.bad;
-    $('zi').innerHTML = ICONS.bad; $('zm').textContent = 'Proud je nad 125 A';
-    $('zsrc').textContent = ''; return;
-  }
-  const r = maxLen(state.S, In, state.ch);
-  $('zmax').textContent = Math.floor(r.L) + ' m';
+  const rest = Math.floor(r.L) - Math.round(L);
+  $('zrestl').textContent = rest >= 0 ? 'Rezerva' : 'Přes limit';
+  $('zrest').textContent = Math.abs(rest) + ' m';
   const ratio = L / r.L;
   let k, msg;
-  if (ratio <= 0.8) { k = 'ok'; msg = state.ch + In + ' na ' + fs(state.S) + ' mm² vypne včas'; }
+  if (ratio <= 0.8) { k = 'ok'; msg = 'Jistič vypne včas'; }
   else if (ratio <= 1) { k = 'warn'; msg = 'Vypne, ale jsi blízko hranice'; }
-  else { k = 'bad'; msg = 'Trasa je moc dlouhá, jistič nevypne včas'; }
+  else { k = 'bad'; msg = 'Moc dlouhá trasa, nevypne včas'; }
+  const scale = Math.max(L, r.L) * 1.15;
+  const bar = $('zbar');
+  bar.style.width = (r.L / scale * 100) + '%'; bar.style.background = COL[k];
+  $('zmark').style.left = `calc(${L / scale * 100}% - 1.5px)`;
+  const pill = $('zpill');
   pill.style.background = BG[k]; pill.style.color = COL[k];
   $('zi').innerHTML = ICONS[k]; $('zm').textContent = msg;
-  bar.style.width = Math.min(ratio * 100, 100) + '%'; bar.style.background = COL[k];
-  const srcTxt = {
+  $('zcard').style.setProperty('--glow', BG[k]);
+  $('zrest').style.color = rest >= 0 ? 'var(--text)' : COL.bad;
+  $('zsrc').textContent = {
     tab: 'Hodnota z tabulky OEZ pro jističe B.',
-    tabC: 'Charakteristika C: polovina hodnoty z tabulky OEZ pro B (C vypíná zkratovou spouští až při 10násobku jmenovitého proudu).',
+    tabC: 'Charakteristika C: polovina hodnoty z tabulky OEZ pro B, protože C vypíná zkratovou spouští až při 10násobku jmenovitého proudu.',
     calc: 'Tabulka OEZ tuto kombinaci neuvádí, hodnota je dopočtená stejným vzorcem jako tabulka.',
     calcC: 'Tabulka OEZ tuto kombinaci neuvádí. Dopočteno vzorcem tabulky pro charakteristiku C.'
-  }[r.src];
-  $('zsrc').textContent = srcTxt + ' Nepočítá s impedancí přívodu před jističem, u dlouhých přípojek ověř měřením impedance smyčky.';
+  }[r.src] + ' Svislá čárka na pruhu je tvoje trasa.';
   $('tab').querySelectorAll('td').forEach(td => {
-    td.classList.toggle('hl', !!td.dataset.j && parseFloat(td.dataset.s) === state.S && parseInt(td.dataset.j) === In && state.ch === 'B');
-    td.classList.toggle('row', !td.dataset.j && parseFloat(td.dataset.s) === state.S);
+    td.classList.toggle('hl', !!td.dataset.j && parseFloat(td.dataset.s) === z.S && parseInt(td.dataset.j) === z.In && z.ch === 'B');
+    td.classList.toggle('row', !td.dataset.j && parseFloat(td.dataset.s) === z.S);
   });
+  try { localStorage.setItem('kalk-odp', JSON.stringify(z)); } catch(e) {}
 }
+
+function showTab(t) {
+  z.tab = t;
+  $('v-ub').hidden = t !== 'ub'; $('v-odp').hidden = t !== 'odp';
+  $('t-ub').classList.toggle('on', t === 'ub'); $('t-odp').classList.toggle('on', t === 'odp');
+  $('title').textContent = t === 'ub' ? 'Úbytek napětí' : 'Samočinné odpojení';
+  $('sysTag').textContent = t === 'ub' ? (state.tf ? '3× 400 V' : '230 V') : 'TN 230/400 V';
+  window.scrollTo(0, 0);
+  try { localStorage.setItem('kalk-odp', JSON.stringify(z)); } catch(e) {}
+}
+$('t-ub').onclick = () => showTab('ub');
+$('t-odp').onclick = () => showTab('odp');
 
 function fillRange(el) {
   const p = (el.value - el.min) / (el.max - el.min) * 100;
@@ -361,7 +432,7 @@ function fillRange(el) {
 function calc(fromExact) {
   $('f1').classList.toggle('on', !state.tf); $('f3').classList.toggle('on', state.tf);
   $('cu').classList.toggle('on', !state.al); $('al').classList.toggle('on', state.al);
-  $('sysTag').textContent = state.tf ? '3× 400 V' : '230 V';
+  if (z.tab === 'ub') $('sysTag').textContent = state.tf ? '3× 400 V' : '230 V';
   $('p').value = Math.min(state.P, 40); $('l').value = Math.min(state.L, 200);
   fillRange($('p')); fillRange($('l'));
   if (!fromExact) { $('pexact').value = state.P; $('lexact').value = state.L; }
@@ -395,12 +466,13 @@ function calc(fromExact) {
   pill.style.background = BG[k]; pill.style.color = COL[k];
   $('hi').innerHTML = ICONS[k]; $('hm').textContent = msg;
   $('gcard').style.setProperty('--glow', BG[k]);
-  protection(j);
 
   try { localStorage.setItem('kalk', JSON.stringify(state)); } catch(e) {}
 }
 
 calc();
+zcalc();
+showTab(z.tab);
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
