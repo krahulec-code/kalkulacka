@@ -74,6 +74,32 @@ details[open] summary::after{content:"−"}
 .row input:focus{outline:2px solid var(--amber);outline-offset:1px}
 .err{color:var(--bad);font-size:13px;margin-top:8px}
 .note{font-size:11px;color:var(--muted);margin:16px 6px 0;line-height:1.55}
+.prot .head{display:flex;gap:12px;align-items:center;margin:10px 0 2px}
+.prot .head .ic{width:40px;height:40px;border-radius:12px;background:var(--panel2);display:flex;align-items:center;justify-content:center;color:var(--amber);flex-shrink:0}
+.prot .head .ic svg{width:22px;height:22px}
+.prot .head b{display:block;font-size:16px;font-weight:700}
+.prot .head small{display:block;font-size:12px;color:var(--muted)}
+.jchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.jchips::-webkit-scrollbar{display:none}
+.jchips button{flex:0 0 auto;min-width:52px;height:44px;padding:0 12px;border-radius:13px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:15px;font-weight:600}
+.jchips button.on{background:var(--amber);color:#111316;border-color:var(--amber)}
+.jchips button.auto{color:var(--muted);font-size:13px}
+.jchips button.auto.on{color:#111316}
+.maxrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.maxrow div{background:var(--bg);border-radius:14px;padding:10px 12px}
+.maxrow small{display:block;font-size:11px;color:var(--muted)}
+.maxrow span{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.lenbar{position:relative;height:10px;border-radius:5px;background:var(--panel2);margin:14px 0 0;overflow:hidden}
+.lenbar div{height:100%;width:0;border-radius:5px;transition:width .25s,background .2s}
+.prot .pill{margin-top:12px}
+.src{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.45}
+.tw{overflow-x:auto;margin-top:12px}
+.tw table{border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tw th,.tw td{padding:6px 7px;text-align:center;border-bottom:1px solid var(--line)}
+.tw th{color:var(--muted);font-weight:600}
+.tw td:first-child,.tw th:first-child{position:sticky;left:0;background:var(--panel);text-align:left;color:var(--muted);font-weight:600}
+.tw td.hl{background:var(--amber);color:#111316;font-weight:700;border-radius:6px}
+.tw td.row{color:var(--text)}
 </style>
 </head>
 <body>
@@ -112,6 +138,24 @@ details[open] summary::after{content:"−"}
     <div class="stat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v5M16 4v5"/><rect x="5" y="9" width="14" height="6" rx="2"/><path d="M12 15v5"/></svg></div><div><small>Průřez pro zásuvky</small><span id="o5">–</span></div></div>
   </div>
 
+  <section class="card prot" aria-live="polite">
+    <div class="head">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6z"/><path d="m13 8-3 4.5h4L11 17"/></svg></div>
+      <div><b>Samočinné odpojení</b><small>Max. délka Cu vedení, síť TN 230/400 V</small></div>
+    </div>
+    <div class="lbl">Charakteristika jističe</div>
+    <div class="seg"><button id="chB" class="on">B</button><button id="chC">C</button></div>
+    <div class="lbl">Jistič (A)</div>
+    <div class="jchips" id="jch"></div>
+    <div class="maxrow">
+      <div><small>Max. délka vedení</small><span id="zmax">–</span></div>
+      <div><small>Tvoje trasa</small><span id="zlen">–</span></div>
+    </div>
+    <div class="lenbar"><div id="zbar"></div></div>
+    <div class="pill" id="zpill"><svg id="zi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></svg><span id="zm"></span></div>
+    <div class="src" id="zsrc"></div>
+  </section>
+
   <div class="card">
     <div class="lbl">Soustava</div>
     <div class="seg"><button id="f1" class="on">1f · 230 V</button><button id="f3">3f · 400 V</button></div>
@@ -144,6 +188,12 @@ details[open] summary::after{content:"−"}
     <div class="row"><label for="pexact">Výkon (kW)</label><input type="number" id="pexact" value="3.5" min="0.1" step="0.1" inputmode="decimal"></div>
     <div class="row"><label for="lexact">Délka (m)</label><input type="number" id="lexact" value="25" min="1" step="1" inputmode="numeric"></div>
     <div class="err" id="err"></div>
+  </details>
+
+  <details>
+    <summary>Tabulka OEZ: max. délky pro jističe B</summary>
+    <div class="tw"><table id="tab"></table></div>
+    <p class="src">Maximální délky L [m] Cu vedení z hlediska ochrany samočinným odpojením v sítích TN 230/400 V, jističe LSE, LSN a LST s charakteristikou B (OEZ, tab. 14). Počítáno s poklesem napětí na 0,8 U₀ a rezistivitou zvýšenou na 1,5 ρ vlivem oteplení při zkratu, podle ČSN IEC 1200-53.</p>
   </details>
 
   <p class="note">Výpočet je orientační. 1f ΔU = 2·L·I·ρ·cos φ / S, 3f ΔU = √3·L·I·ρ·cos φ / S, ρ Cu 0,0175 a Al 0,028 Ω·mm²/m. Hranice 3 % pro světelné okruhy a 5 % pro ostatní podle ČSN 33 2000-5-52. Kontrola průřezu proti jističi počítá s kabelem ve zdi, bez souběhu a přepočtu na teplotu.</p>
@@ -218,6 +268,91 @@ function minSection(limit) {
   for (const s of SS) if (drop(s).pc <= limit) return s;
   return null;
 }
+const JIN = [2, 4, 6, 8, 10, 13, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125];
+const OEZ = {
+  1:   {2:340, 4:170, 6:113, 8:85, 10:68, 13:52},
+  1.5: {4:255, 6:170, 8:127, 10:103, 13:78},
+  2.5: {6:283, 8:212, 10:170, 13:131, 16:106, 20:85, 25:68},
+  4:   {10:272, 13:209, 16:170, 20:136, 25:108, 32:85},
+  6:   {13:314, 16:255, 20:204, 25:163, 32:127, 40:102},
+  10:  {20:341, 25:273, 32:212, 40:170, 50:136},
+  16:  {25:436, 32:341, 40:273, 50:218, 63:173, 80:136},
+  25:  {32:415, 40:332, 50:266, 63:210, 80:165, 100:133},
+  35:  {40:374, 50:299, 63:237, 80:186, 100:149, 125:119},
+  50:  {50:454, 63:360, 80:283, 100:227, 125:182},
+  70:  {63:504, 80:397, 100:318, 125:254},
+  95:  {80:558, 100:446, 125:357},
+  120: {100:602, 125:485}
+};
+const PE = {25:16, 35:16, 50:25, 70:35, 95:50, 120:70};
+const rowName = s => fs(s) + (PE[s] ? ' + ' + PE[s] : '');
+state.ch = state.ch || 'B';
+if (state.jIn === undefined) state.jIn = null;
+
+function maxLen(S, In, ch) {
+  let L = OEZ[S] && OEZ[S][In], src = 'tab';
+  if (!L) {
+    const spe = PE[S] || S;
+    L = 0.8 * 230 * S / (1.5 * 0.018 * (1 + S / spe) * 5 * In);
+    src = 'calc';
+  }
+  if (ch === 'C') { L = L / 2; src = src === 'tab' ? 'tabC' : 'calcC'; }
+  return {L, src};
+}
+
+$('jch').innerHTML = '<button class="auto" data-j="auto">podle výkonu</button>' + JIN.map(j => `<button data-j="${j}">${j}</button>`).join('');
+$('jch').querySelectorAll('button').forEach(b => b.onclick = () => {
+  state.jIn = b.dataset.j === 'auto' ? null : parseInt(b.dataset.j); calc();
+});
+$('chB').onclick = () => { state.ch = 'B'; calc(); };
+$('chC').onclick = () => { state.ch = 'C'; calc(); };
+
+let tabHtml = '<tr><th>mm²</th>' + JIN.map(j => `<th>${j}</th>`).join('') + '</tr>';
+for (const s of Object.keys(OEZ).map(Number).sort((a, b) => a - b)) {
+  tabHtml += `<tr><td data-s="${s}">${rowName(s)}</td>` + JIN.map(j => `<td data-s="${s}" data-j="${j}">${OEZ[s][j] || ''}</td>`).join('') + '</tr>';
+}
+$('tab').innerHTML = tabHtml;
+
+function protection(autoJ) {
+  const In = state.jIn || autoJ;
+  $('chB').classList.toggle('on', state.ch === 'B'); $('chC').classList.toggle('on', state.ch === 'C');
+  $('jch').querySelectorAll('button').forEach(b => {
+    const v = b.dataset.j;
+    b.classList.toggle('on', v === 'auto' ? state.jIn === null : (state.jIn === parseInt(v)));
+    if (v === 'auto') b.textContent = 'podle výkonu' + (autoJ ? ' (' + autoJ + ')' : '');
+  });
+  const L = state.L;
+  $('zlen').textContent = Math.round(L) + ' m';
+  const pill = $('zpill'), bar = $('zbar');
+  if (!In) {
+    $('zmax').textContent = '–'; bar.style.width = '0';
+    pill.style.background = BG.bad; pill.style.color = COL.bad;
+    $('zi').innerHTML = ICONS.bad; $('zm').textContent = 'Proud je nad 125 A';
+    $('zsrc').textContent = ''; return;
+  }
+  const r = maxLen(state.S, In, state.ch);
+  $('zmax').textContent = Math.floor(r.L) + ' m';
+  const ratio = L / r.L;
+  let k, msg;
+  if (ratio <= 0.8) { k = 'ok'; msg = state.ch + In + ' na ' + fs(state.S) + ' mm² vypne včas'; }
+  else if (ratio <= 1) { k = 'warn'; msg = 'Vypne, ale jsi blízko hranice'; }
+  else { k = 'bad'; msg = 'Trasa je moc dlouhá, jistič nevypne včas'; }
+  pill.style.background = BG[k]; pill.style.color = COL[k];
+  $('zi').innerHTML = ICONS[k]; $('zm').textContent = msg;
+  bar.style.width = Math.min(ratio * 100, 100) + '%'; bar.style.background = COL[k];
+  const srcTxt = {
+    tab: 'Hodnota z tabulky OEZ pro jističe B.',
+    tabC: 'Charakteristika C: polovina hodnoty z tabulky OEZ pro B (C vypíná zkratovou spouští až při 10násobku jmenovitého proudu).',
+    calc: 'Tabulka OEZ tuto kombinaci neuvádí, hodnota je dopočtená stejným vzorcem jako tabulka.',
+    calcC: 'Tabulka OEZ tuto kombinaci neuvádí. Dopočteno vzorcem tabulky pro charakteristiku C.'
+  }[r.src];
+  $('zsrc').textContent = srcTxt + ' Nepočítá s impedancí přívodu před jističem, u dlouhých přípojek ověř měřením impedance smyčky.';
+  $('tab').querySelectorAll('td').forEach(td => {
+    td.classList.toggle('hl', !!td.dataset.j && parseFloat(td.dataset.s) === state.S && parseInt(td.dataset.j) === In && state.ch === 'B');
+    td.classList.toggle('row', !td.dataset.j && parseFloat(td.dataset.s) === state.S);
+  });
+}
+
 function fillRange(el) {
   const p = (el.value - el.min) / (el.max - el.min) * 100;
   el.style.setProperty('--fill', p + '%');
@@ -260,6 +395,7 @@ function calc(fromExact) {
   pill.style.background = BG[k]; pill.style.color = COL[k];
   $('hi').innerHTML = ICONS[k]; $('hm').textContent = msg;
   $('gcard').style.setProperty('--glow', BG[k]);
+  protection(j);
 
   try { localStorage.setItem('kalk', JSON.stringify(state)); } catch(e) {}
 }
