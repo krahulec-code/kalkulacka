@@ -292,7 +292,7 @@ details[open] summary::after{content:"−"}
       <div><b class="zb z0">0</b><p><span id="kz0d"></span> Krytí IPX7. Jen pevná zařízení určená výrobcem pro zónu 0, napájená SELV do 12 V AC nebo 30 V DC se zdrojem mimo zóny 0 a 1. Žádné spínače ani zásuvky.</p></div>
       <div><b class="zb z1">1</b><p><span id="kz1d"></span> Krytí aspoň IPX4, kde se čistí proudem vody IPX5. Jen pevně připojené spotřebiče určené pro zónu 1 (ohřívač vody, ventilátor, svítidlo, vířivka, sprchové čerpadlo). Spínače a zásuvky jen na SELV do 12 V AC nebo 30 V DC se zdrojem mimo zóny 0 a 1.</p></div>
       <div><b class="zb z2">2</b><p><span id="kz2d"></span> Krytí aspoň IPX4. Pevné spotřebiče a svítidla ano. Zásuvky a spínače 230 V ne, povolené jsou jen obvody SELV nebo PELV a jednotky pro holicí strojky s oddělovacím transformátorem.</p></div>
-      <div id="kumyv"><b class="zb zu">U</b><p>Umyvadlo, dřez, výlevka: zásuvky a spínače jen mimo umývací prostor (prostor nad umyvadlem). Spodním okrajem ve výšce aspoň 1,2 m smí být těsně u jeho hranice, níž musí být aspoň 20 cm od hranice. Uvnitř umývacího prostoru jen jako součást zařízení (zrcadlo, skříňka), pokud to dovoluje návod výrobce. Platí ČSN 33 2130, dřív byla tato pravidla v ČSN 33 2000-7-701 ed. 2.</p></div>
+      <div id="kumyv"><b class="zb zu">U</b><p>Umyvadlo, dřez, výlevka: zásuvky a spínače jen mimo umývací prostor (prostor nad obrysem umyvadla do výšky 2,25 m). Spodním okrajem ve výšce aspoň 1,2 m smí být těsně u jeho hranice, níž musí být aspoň 20 cm od hranice. Uvnitř umývacího prostoru jen jako součást zařízení (zrcadlo, skříňka), pokud to dovoluje návod výrobce. Platí ČSN 33 2130, dřív byla tato pravidla v ČSN 33 2000-7-701 ed. 2.</p></div>
       <div><b class="zb zm">–</b><p>Mimo zóny: běžné zásuvky a spínače. Všechny obvody v koupelně musí mít proudový chránič s vybavovacím proudem nejvýš 30 mA, podle ed. 3 včetně ohřívače vody. K tomu doplňující pospojování.</p></div>
     </div>
   </details>
@@ -504,7 +504,7 @@ $('khp').onclick = () => { k.h = Math.min(300, k.h + 5); kcalc(); };
 function kzone() {
   const {typ, d, h} = k;
   if (typ === 'umyv') {
-    if (d < 0) return 'u';
+    if (d < 0) return h <= 225 ? 'u' : 'um';
     if (d < 20 && h < 120) return 'u2';
     return 'um';
   }
@@ -554,7 +554,8 @@ function kdraw(zn) {
   if (k.typ === 'umyv') {
     const sxu = x => 14 + (x + 110) / 320 * (W - 28);
     const r2 = (x1, x2, h1, h2, fill, op) => `<rect x="${sxu(x1)}" y="${sy(h2)}" width="${sxu(x2) - sxu(x1)}" height="${sy(h1) - sy(h2)}" fill="${fill}" opacity="${op}"/>`;
-    g += r2(-60, 0, 0, 285, '#FFC21A', zn === 'u' ? 0.45 : 0.22);
+    g += r2(-60, 0, 0, 225, '#FFC21A', zn === 'u' ? 0.45 : 0.22);
+    g += `<line x1="8" y1="${sy(225)}" x2="${W - 8}" y2="${sy(225)}" stroke="#8E949B" stroke-width="1" stroke-dasharray="4 4"/><text x="${W - 10}" y="${sy(225) - 5}" fill="#8E949B" font-size="10" text-anchor="end">2,25 m</text>`;
     g += r2(0, 20, 0, 120, '#FF5C5C', zn === 'u2' ? 0.5 : 0.25);
     g += `<path d="M${sxu(-60)} ${sy(85)} h${sxu(0) - sxu(-60)} v4 q-8 26 -${(sxu(0) - sxu(-60)) / 2} 26 q-${(sxu(0) - sxu(-60)) / 2 - 8} 0 -${(sxu(0) - sxu(-60)) / 2} -26 z" fill="#F2F2F0"/>`;
     g += `<rect x="${sxu(-34)}" y="${sy(62)}" width="${sxu(-26) - sxu(-34)}" height="${sy(0) - sy(62)}" fill="#8E949B"/>`;
